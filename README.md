@@ -19,12 +19,12 @@ A diary for beauty masters: the whole week on one screen, a client written down 
 
 ## Production
 
-The app runs on Vercel and its database on Neon, both in Frankfurt.
+The app runs on Vercel and its database on Neon, both in Frankfurt. The database belongs to the Vercel account: removing the Neon integration there deletes it with all its data.
 
 - A push to `main` starts the checks on GitHub and a build on Vercel, which first applies the migrations. The new version reaches the site once the checks have passed.
 - The migrations don't wait for the checks, so each one has to work with the previous version of the code too.
 - Every night Vercel calls `/api/cron/purge` (`vercel.json`), which removes security log rows older than 90 days and sessions that have ended.
-- The variables of `.env.example` are set in the Vercel project, and so is `DATABASE_URL_UNPOOLED`, Neon's direct address, which the migrations use.
+- The variables of `.env.example` are set in the Vercel project. The Neon integration sets `DATABASE_URL` itself, and `DATABASE_URL_UNPOOLED`, the direct address, which the migrations use.
 
 ## Critical flows
 
