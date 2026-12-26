@@ -22,7 +22,7 @@ function AlertDialogOverlay({ className, ...props }: AlertDialogPrimitive.Backdr
   return (
     <AlertDialogPrimitive.Backdrop
       data-slot="alert-dialog-overlay"
-      // Over an open sheet too, where Base UI leaves the second backdrop out
+      // Base UI leaves out the backdrop of a nested dialog
       forceRender
       className={cn(
         "fixed inset-0 isolate z-50 bg-foreground/45 duration-100 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",

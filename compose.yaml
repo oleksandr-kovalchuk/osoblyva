@@ -7,7 +7,7 @@ services:
     ports:
       - "127.0.0.1:5432:5432"
     healthcheck:
-      # Over TCP: the first start's temporary server has only the socket
+      # Over TCP: the first start's temporary server has only a socket
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "osoblyva"]
       interval: 2s
       retries: 15

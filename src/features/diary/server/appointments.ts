@@ -22,7 +22,7 @@ const COLUMNS = {
   note: appointment.note,
 };
 
-/** Postgres returns a time with seconds: "10:00:00". */
+/** Postgres returns "10:00:00". */
 function toAppointment(row: Appointment): Appointment {
   return { ...row, time: row.time.slice(0, "HH:MM".length) };
 }
@@ -55,7 +55,6 @@ export async function countByDay(range: DateRange): Promise<Record<IsoDate, numb
   return Object.fromEntries(rows.map((row) => [row.date, row.count]));
 }
 
-/** Each name and phone the master has written down, the newest first. */
 export async function listKnownClients(): Promise<KnownClient[]> {
   const userId = await requireUserId();
   return db
@@ -67,7 +66,7 @@ export async function listKnownClients(): Promise<KnownClient[]> {
     .limit(MAX_KNOWN_CLIENTS);
 }
 
-/** The same request sent again changes the appointment it has already added. */
+/** A repeated request changes what it has already added. */
 export async function insertAppointment(
   userId: string,
   { requestId, ...values }: AppointmentValues & { requestId: string },
@@ -81,7 +80,6 @@ export async function insertAppointment(
   return toAppointment(row);
 }
 
-/** Null when the master has no such appointment. */
 export async function changeAppointment(userId: string, id: string, values: AppointmentValues) {
   const [row] = await db
     .update(appointment)
@@ -91,7 +89,6 @@ export async function changeAppointment(userId: string, id: string, values: Appo
   return row ? toAppointment(row) : null;
 }
 
-/** The deleted appointment, or null when the master has no such one. */
 export async function removeAppointment(userId: string, id: string) {
   const [row] = await db.delete(appointment).where(isOwn(userId, id)).returning(COLUMNS);
   return row ? toAppointment(row) : null;

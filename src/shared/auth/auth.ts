@@ -15,7 +15,7 @@ const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 const SESSION_DAYS = 90;
 
-// Not "server-only": the CLI and the scripts load it outside Next, where that import throws
+// Not "server-only": the CLI and the scripts load it outside Next
 export const auth = betterAuth({
   baseURL: env.BETTER_AUTH_URL,
   secret: env.BETTER_AUTH_SECRET,
@@ -24,19 +24,19 @@ export const auth = betterAuth({
     transaction: true,
     schema: { user, session, account, verification, rateLimit },
   }),
-  // Below "error", Better Auth logs emails, such as one that signs up twice
+  // Below "error", Better Auth logs emails
   logger: { level: "error", log: (_level, message) => logger.error({ source: "auth" }, message) },
-  // To the route, which logs them itself: Better Auth would print the query's values, emails included
+  // The route logs the errors: Better Auth would print the query's values
   onAPIError: { throw: true },
   emailAndPassword: {
     enabled: true,
-    // Also makes sign-up answer the same for an existing email
+    // Sign-up answers the same for an existing email
     autoSignIn: false,
     minPasswordLength: MIN_PASSWORD_LENGTH,
     maxPasswordLength: MAX_PASSWORD_LENGTH,
   },
   session: { expiresIn: SESSION_DAYS * DAY, updateAge: DAY },
-  // Vercel sets this header itself, so a visitor can't pass for another one
+  // Vercel sets it itself, so it can't be spoofed
   advanced: { ipAddress: { ipAddressHeaders: ["x-vercel-forwarded-for"] } },
   rateLimit: {
     storage: "database",
@@ -61,7 +61,7 @@ export const auth = betterAuth({
     before: createAuthMiddleware(async (context) => {
       if (context.path !== "/delete-user") return;
       const body = context.body as { password?: unknown } | undefined;
-      // Without a password, Better Auth accepts a fresh session instead
+      // Otherwise Better Auth accepts a fresh session
       if (!body?.password) throw new APIError("BAD_REQUEST", { code: "PASSWORD_REQUIRED" });
     }),
     after: createAuthMiddleware(async (context) => {

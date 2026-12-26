@@ -45,5 +45,4 @@ export const appointmentIdSchema = z.object({ id: z.uuid() });
 export const appointmentUpdateSchema = z.extend(appointmentSchema, appointmentIdSchema.shape);
 
 export type AppointmentValues = z.output<typeof appointmentSchema>;
-/** What the form holds and sends, before the conversion. */
 export type AppointmentInput = z.input<typeof appointmentSchema>;

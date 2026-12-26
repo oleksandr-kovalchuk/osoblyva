@@ -12,13 +12,12 @@ import { useSwipe } from "./use-swipe";
 import { WEEK_CELL_CLASS, WEEK_GRID_CLASS } from "./week-layout";
 
 const WEEK_DAYS = 7;
-// The content is absolute, so a long day doesn't stretch the row
+// For absolute content: a long day must not stretch the row
 const CELL_CLASS = cn(WEEK_CELL_CLASS, "relative");
 
 type WeekGridProps = {
   monday: IsoDate;
   today: IsoDate;
-  /** Null while it loads. */
   data: DiaryData | null;
   onGoToWeek: (monday: IsoDate) => void;
   onOpenDay: (date: IsoDate) => void;

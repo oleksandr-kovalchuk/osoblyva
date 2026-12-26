@@ -26,10 +26,7 @@ export const updateAppointment = authActionClient
     return { appointment };
   });
 
-/**
- * Returns what it deleted, so the master can bring it back. Null when there is no such appointment:
- * the request may be a repeated one, whose first answer was lost.
- */
+/** Null isn't an error: the request may repeat one whose answer was lost. */
 export const deleteAppointment = authActionClient
   .metadata({ actionName: "deleteAppointment" })
   .inputSchema(appointmentIdSchema)

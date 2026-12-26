@@ -12,7 +12,6 @@ type FormFieldProps = {
   children: (controlProps: ControlProps) => ReactNode;
 };
 
-/** A field's label and error, linked to the control that `children` renders. */
 export function FormField({ label, error, children }: FormFieldProps) {
   const id = useId();
   const errorId = `${id}-error`;

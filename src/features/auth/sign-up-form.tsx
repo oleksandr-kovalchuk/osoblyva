@@ -27,7 +27,7 @@ export function SignUpForm() {
   });
 
   const handleValidSubmit = handleSubmit(async ({ email, password }) => {
-    // Better Auth requires a name, and the design doesn't ask for one
+    // Better Auth requires a name
     const message = await getAuthError((options) =>
       authClient.signUp.email({ email, password, name: email }, options),
     );
@@ -36,8 +36,7 @@ export function SignUpForm() {
   });
 
   return (
-    // "post": a password manager can send the form before the page's code loads, and the password must
-    // not get into the address
+    // "post" keeps the password out of the address if it's sent before the code loads
     <form method="post" noValidate onSubmit={handleValidSubmit} className="flex flex-col gap-5">
       <EmailField {...register("email")} error={errors.email?.message} />
       <PasswordField

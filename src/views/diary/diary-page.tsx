@@ -25,15 +25,14 @@ import { requirePageUser } from "@/shared/auth/session";
 
 import { DiaryScreen } from "./diary-screen";
 
-/** Where the masters live; the device corrects it for one who doesn't. */
+/** A guess: the device corrects it. */
 const SERVER_TIME_ZONE = "Europe/Kyiv";
 
-/** The next visit is usually in a few weeks: how busy those are shows in the form at once. */
+/** The next visit is usually in a few weeks. */
 const COUNTED_MONTHS_AHEAD = 3;
 
 type DiaryPageProps = { searchParams: Promise<SearchParams> };
 
-/** The months around the open week, and up to the one open in the calendar. */
 function getCountsRange(monday: IsoDate, openMonth: YearMonth | null): DateRange {
   const month = monthOfWeek(monday);
   const first = addMonths(month, -1);

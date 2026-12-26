@@ -11,7 +11,7 @@ type AppointmentRowProps = {
   showCall: boolean;
 };
 
-/** The whole row opens the form, though only the time and name are the button's text. */
+/** The button's `after` covers the whole row. */
 export function AppointmentRow({ appointment, onEdit, showCall }: AppointmentRowProps) {
   const { id, time, clientName, phone, note } = appointment;
   const telHref = showCall && phone ? toTelHref(phone) : null;

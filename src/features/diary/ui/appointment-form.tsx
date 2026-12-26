@@ -34,16 +34,14 @@ import { SaveError, type Failure } from "./save-error";
 export type FormStatus = "clean" | "dirty" | "saving";
 
 type AppointmentFormProps = {
-  /** Null for a new one. */
   appointment: Appointment | null;
   date: IsoDate;
   clients: KnownClient[];
   counts: Record<IsoDate, number>;
   timeRef?: RefCallback<HTMLInputElement>;
-  /** False from the moment the master closes it, while a request may still be under way. */
   isShown: boolean;
   onStatusChange: (status: FormStatus) => void;
-  /** With the date of the saved appointment, or null once it is deleted. */
+  /** Null after a deletion. */
   onDone: (date: IsoDate | null) => void;
 };
 
@@ -65,7 +63,7 @@ export function AppointmentForm({
   const [failure, setFailure] = useState<Failure | null>(null);
   const [isDeleting, startDeleting] = useTransition();
   const { control, register, handleSubmit, setValue, formState } = useForm({
-    // Raw, since the action checks and converts the values itself
+    // Raw: the action converts the values itself
     resolver: zodResolver(appointmentSchema, undefined, { raw: true }),
     defaultValues: {
       date: initialDate,
@@ -85,7 +83,7 @@ export function AppointmentForm({
     reportStatus(status);
   }, [status]);
 
-  // A save that ends after the master closed the form must not move them anywhere
+  // A save can end after the form is closed
   const isOpen = useRef(isShown);
   useEffect(() => {
     isOpen.current = isShown;
@@ -94,7 +92,7 @@ export function AppointmentForm({
     };
   }, [isShown]);
 
-  // The same for every try, so one whose answer was lost doesn't add a second appointment
+  // One for all tries: a retry must not add a second appointment
   const requestId = useRef<string>(null);
 
   function finish(savedDate: IsoDate | null) {
@@ -108,7 +106,7 @@ export function AppointmentForm({
 
   async function save(values: AppointmentInput) {
     setFailure(null);
-    // While offline, Next would hold the request, and the master would wait for nothing
+    // Offline, Next holds the request instead of failing
     requestId.current ??= crypto.randomUUID();
     const { data, error } = isOffline
       ? { error: "UNKNOWN" as const }
@@ -135,7 +133,7 @@ export function AppointmentForm({
         fail({ code: error, verb: "видалити" }, opened);
         return;
       }
-      // Without it when a request was repeated: the answer to the first one was lost
+      // Null when an earlier try deleted it but its answer was lost
       notifyDeleted(data.appointment ?? opened);
       finish(null);
     });
@@ -143,7 +141,6 @@ export function AppointmentForm({
 
   function handleSelectClient({ name, phone }: KnownClient) {
     setValue("clientName", name, { shouldDirty: true, shouldValidate: formState.isSubmitted });
-    // Also clears the phone of a client chosen before
     setValue("phone", phone ?? "", { shouldDirty: true });
   }
 
@@ -183,7 +180,6 @@ export function AppointmentForm({
                   autoComplete="off"
                   placeholder="10:00"
                   className="tabular-nums"
-                  // Typing then replaces the time instead of mixing with its digits
                   onClick={(event) => event.currentTarget.select()}
                   onChange={(event) => field.onChange(typeTime(event.target.value))}
                   onBlur={() => {

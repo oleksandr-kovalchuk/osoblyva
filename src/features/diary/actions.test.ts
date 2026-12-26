@@ -100,7 +100,7 @@ test("another master's appointment can be neither changed nor deleted", async ()
   const deleted = await deleteAppointment({ id });
 
   expect(updated.serverError).toBe("NOT_FOUND");
-  // The same answer as for one that is already deleted
+  // The same as for an already deleted one
   expect(deleted.data).toEqual({ appointment: null });
   expect(await readRows(owner.userId)).toEqual(before);
 });
@@ -170,7 +170,7 @@ test("a database error is logged without the client's name, phone or note", asyn
   await signInMaster();
   const log = vi.spyOn(logger, "error").mockReturnValue();
 
-  // Postgres refuses the character
+  // Postgres refuses \u0000
   const result = await createAppointment({
     ...input,
     requestId: randomUUID(),

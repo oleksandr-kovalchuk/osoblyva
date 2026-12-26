@@ -2,7 +2,6 @@ import { expect } from "@playwright/test";
 
 import { test } from "./fixtures";
 
-/** Where a PNG keeps its width. */
 const PNG_WIDTH_OFFSET = 16;
 
 test("the manifest makes the app installable", async ({ page, request }) => {
@@ -16,7 +15,7 @@ test("the manifest makes the app installable", async ({ page, request }) => {
     /^\/apple-icon/,
   );
 
-  // Without a session: the browser asks for these files before anyone signs in
+  // The browser asks for it without a session
   const response = await request.get("/manifest.webmanifest");
   const manifest = await response.json();
   expect(manifest).toMatchObject({

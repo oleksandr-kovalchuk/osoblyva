@@ -19,9 +19,9 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#ffffff",
-  // Lets the bottom button keep clear of the iPhone's home indicator by itself
+  // Turns on the safe-area insets
   viewportFit: "cover",
-  // The keyboard shrinks the page, so a form's button stays reachable
+  // Keeps a form's button above the keyboard
   interactiveWidget: "resizes-content",
 };
 

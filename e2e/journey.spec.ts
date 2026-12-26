@@ -18,7 +18,7 @@ test("the whole journey works on phone and desktop", async ({ page, isMobile }) 
     await page.getByLabel("Пароль", { exact: true }).fill(PASSWORD);
     await page.getByRole("button", { name: "Зареєструватися" }).click();
     await expect(page).toHaveURL(/\/sign-in/);
-    // Visible only: Next keeps the page it navigated from, hidden
+    // Next keeps the previous page, hidden
     await page.getByLabel("Пошта").filter({ visible: true }).fill(email);
     await page.getByLabel("Пароль", { exact: true }).filter({ visible: true }).fill(PASSWORD);
     await page.getByRole("button", { name: "Увійти" }).click();

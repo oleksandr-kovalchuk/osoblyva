@@ -15,7 +15,6 @@ import { Nail } from "./nail";
 type MonthCalendarProps = {
   size?: "compact" | "full";
   month: YearMonth;
-  /** The open week. */
   monday: IsoDate;
   today: IsoDate;
   data: DiaryData | null;

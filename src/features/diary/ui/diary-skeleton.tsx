@@ -4,7 +4,6 @@ import { WEEK_CELL_CLASS, WEEK_GRID_CLASS } from "./week-layout";
 
 const CELLS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun", "month"];
 
-/** The frame of the week's screen, before the week itself is known. */
 export function DiarySkeleton() {
   return (
     <div className="flex min-h-dvh flex-col lg:h-dvh" aria-hidden>

@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
-/** Another device may have changed the diary while the app was in the background. */
+/** Another device may have changed the diary. */
 export function useRefreshOnReturn() {
   const router = useRouter();
 

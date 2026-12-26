@@ -3,7 +3,7 @@ import { vi } from "vitest";
 
 import { createSignedInUser } from "./auth-requests";
 
-/** A new master whose session the next calls use; the test mocks "next/headers". */
+/** The test has to mock "next/headers". */
 export async function signInMaster() {
   const { userId, cookie } = await createSignedInUser();
   const actAs = () => vi.mocked(headers).mockResolvedValue(new Headers({ cookie }));

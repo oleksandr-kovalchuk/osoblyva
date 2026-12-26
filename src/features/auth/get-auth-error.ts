@@ -13,7 +13,6 @@ function describeLimit(retryAfterSeconds: number): string {
   return `Забагато спроб. Спробуй за ${Math.ceil(retryAfterSeconds / MINUTE_SECONDS)} хв`;
 }
 
-/** Sends an auth request; returns the text of its error, or null when it succeeded. */
 export async function getAuthError(
   send: (options: RequestOptions) => Promise<AuthResponse>,
 ): Promise<string | null> {
@@ -28,7 +27,7 @@ export async function getAuthError(
     if (error.status === 429) return describeLimit(retryAfterSeconds);
     return ERROR_TEXTS[error.code ?? ""] ?? "Щось пішло не так. Спробуй ще раз";
   } catch {
-    // The request itself failed: the server always answers with a response
+    // Only a failed request throws
     return "Немає зв'язку. Перевір інтернет і спробуй ще раз";
   }
 }

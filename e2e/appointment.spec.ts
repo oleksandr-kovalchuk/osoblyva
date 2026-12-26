@@ -48,13 +48,11 @@ async function openToEdit(page: Page, userId: string) {
   return { ...form, id };
 }
 
-/** The hidden buttons that let a screen reader close the open suggestions. */
 async function expectUkrainianCloseButtons(page: Page) {
   await expect(page.getByRole("button", { name: "Dismiss" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Закрити підказки" })).toHaveCount(2);
 }
 
-/** Runs `handle` for the first request of a Server Action; the later ones go through. */
 async function interceptFirstAction(page: Page, handle: (route: Route) => Promise<void>) {
   let isFirst = true;
   await page.route("**/*", async (route) => {
@@ -65,7 +63,6 @@ async function interceptFirstAction(page: Page, handle: (route: Route) => Promis
   });
 }
 
-/** The server does its work, but the phone loses the connection before the answer. */
 async function loseAnswer(route: Route) {
   await route.fetch();
   await route.abort("internetdisconnected");
@@ -361,7 +358,7 @@ test("the keyboard's key in the name field doesn't promise the next field", asyn
   master: _master,
 }) => {
   const form = await openFreeThursday(page);
-  // Pressing it saves the appointment
+  // The key saves the appointment
   await expect(form.name).not.toHaveAttribute("enterkeyhint", "next");
 });
 

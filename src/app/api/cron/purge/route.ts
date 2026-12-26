@@ -13,11 +13,10 @@ function hash(value: string): Buffer {
 function isFromVercel(request: Request): boolean {
   const authorization = request.headers.get("authorization");
   if (!env.CRON_SECRET || !authorization) return false;
-  // Hashed, since the comparison needs values of the same length
+  // Hashed: `timingSafeEqual` needs equal lengths
   return timingSafeEqual(hash(authorization), hash(`Bearer ${env.CRON_SECRET}`));
 }
 
-/** The daily job from `vercel.json`. */
 export async function GET(request: Request): Promise<Response> {
   if (!isFromVercel(request)) return new Response("Unauthorized", { status: 401 });
 

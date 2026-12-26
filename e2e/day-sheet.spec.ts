@@ -16,7 +16,7 @@ const OLIA = {
 };
 const SVITLANA = { date: "2027-01-12", time: "11:00", clientName: "Світлана" };
 
-/** Without the form, which closes while the sheet opens and has the same title. */
+/** The closing form has the same title. */
 function getSheet(page: Page) {
   return getPanel(page).filter({ has: page.getByRole("button", { name: "Закрити день" }) });
 }
@@ -33,7 +33,7 @@ async function openTuesday(page: Page) {
   await page.goto(WEEK);
   await getDay(page, "Вівторок, 12 січня").click();
   await expect(getTitle(page, "Вівторок, 12 січня")).toBeVisible();
-  // The address follows the screen a moment later, and "Back" needs it
+  // "Back" needs the address, which changes a moment later
   await expect(page).toHaveURL(/day=2027-01-12/);
 }
 
@@ -77,7 +77,7 @@ test("arrows move to the next day and across the week", async ({ page, master })
   await getPanel(page).getByRole("button", { name: "Наступний день" }).click();
   await expect(getTitle(page, "Понеділок, 18 січня")).toBeVisible();
   await expect(getRow(page, "Оля Бондар")).toBeVisible();
-  // The sheet hides the week from screen readers, not from the eyes
+  // Not by role: the sheet hides the week from screen readers
   await expect(page.locator("h1:visible")).toHaveText("18–24 січня");
 
   await getPanel(page).getByRole("button", { name: "Попередній день" }).click();
@@ -109,7 +109,7 @@ test("returns to the sheet after saving or closing the form", async ({ page, mas
   await expect(getRow(page, "Настя")).toContainText("15:00");
   await expect(getRow(page, "Оля Бондар")).toBeVisible();
 
-  // The message covers the last row for a few seconds, and stays for as long as the mouse is on it
+  // The message covers the last row, and stays while the mouse is on it
   await page.mouse.move(0, 0);
   await expect(page.getByText("Записано: Настя")).toBeHidden({ timeout: 10_000 });
   await getPanel(page).getByRole("button", { name: /Настя/ }).click();
@@ -145,7 +145,7 @@ for (const { where, turnWeek, day, week } of [
       await page.goBack();
 
       await expect(panel).toHaveCount(0);
-      // Closing a day of the week it was opened over is itself a step back, out of the diary
+      // Here closing is itself a step back, so "Back" leaves the diary
       if (isClosedFirst && !turnWeek) await expect(page).not.toHaveURL(/day=/);
       else await expect(page).toHaveURL(WEEK);
     });
@@ -155,7 +155,7 @@ for (const { where, turnWeek, day, week } of [
 test("a move to a day in the same week doesn't reload the page", async ({ page, master }) => {
   await seedAppointment(master.userId, OLIA);
   await openTuesday(page);
-  // As far as a real server is, so that the step back to the old day is still loading
+  // A real server's latency: the step back is still loading
   const client = await page.context().newCDPSession(page);
   await client.send("Network.enable");
   await client.send("Network.emulateNetworkConditions", {
@@ -233,6 +233,6 @@ test("keeps line breaks and wraps a 1000-character note", async ({ page, master 
     ratio: 1,
   });
   await getRow(page, "Світлана").scrollIntoViewIfNeeded();
-  // Its text, since the row itself can end a fraction of a pixel outside
+  // The row itself can end a fraction of a pixel outside
   await expect(getRow(page, "Світлана").getByText("11:00")).toBeInViewport({ ratio: 1 });
 });

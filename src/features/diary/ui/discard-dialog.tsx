@@ -10,7 +10,7 @@ import { Button } from "@/shared/ui/button";
 
 type DiscardDialogProps = {
   isOpen: boolean;
-  /** Closing doesn't stop a save that is under way. */
+  /** Closing doesn't stop the save. */
   isSaving: boolean;
   onDiscard: () => void;
   onContinue: () => void;

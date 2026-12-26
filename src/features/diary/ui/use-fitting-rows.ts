@@ -6,7 +6,7 @@ import { fitRows } from "../lib/fit-rows";
 
 type Size = { height: number; rowHeight: number };
 
-/** How many rows fit into the element with the returned ref; its line height is a row's height. */
+/** A row is as tall as the element's line height. */
 export function useFittingRows(total: number) {
   const [size, setSize] = useState<Size | null>(null);
 
@@ -20,7 +20,7 @@ export function useFittingRows(total: number) {
     return () => observer.disconnect();
   };
 
-  // Until it is measured, all rows are there and the cell cuts them off
+  // Until measured, the cell cuts off the extra rows
   const { visible, hidden } = size ? fitRows({ total, ...size }) : { visible: total, hidden: 0 };
   return { ref, visible, hidden };
 }

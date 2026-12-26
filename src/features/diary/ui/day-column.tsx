@@ -12,13 +12,11 @@ import { LoadingRows } from "./loading-rows";
 type DayColumnProps = {
   date: IsoDate;
   isToday: boolean;
-  /** Null while they load. */
   appointments: Appointment[] | null;
   onEdit: (id: string) => void;
   onAdd: (date: IsoDate) => void;
 };
 
-/** A day on a computer's screen, with every detail of its appointments. */
 export function DayColumn({ date, isToday, appointments, onEdit, onAdd }: DayColumnProps) {
   return (
     <div className="absolute inset-0 hidden flex-col pt-1.5 lg:flex">

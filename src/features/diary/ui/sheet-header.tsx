@@ -13,12 +13,11 @@ type SheetHeaderProps = {
   onClose: () => void;
 };
 
-/** The handle, the title and the arrows of a sheet; a swipe down closes it too. */
 export function SheetHeader({ title, labels, onPrevious, onNext, onClose }: SheetHeaderProps) {
   const swipeHandlers = useSwipe({ onSwipeDown: onClose });
 
   return (
-    // No scrolling from here, so that the swipe reaches the sheet
+    // Scrolling would take the swipe
     <div className="shrink-0 touch-none" {...swipeHandlers}>
       <DialogClose
         aria-label={labels.close}

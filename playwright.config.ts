@@ -1,11 +1,10 @@
 import { defineConfig } from "@playwright/test";
 
-// Not 3000, so the tests also run next to `pnpm dev`
+// Not 3000, which `pnpm dev` uses
 const PORT = "3100";
 const BASE_URL = `http://localhost:${PORT}`;
 
-// The tests and the server they start share these, whatever .env says: the tests sign the session
-// cookies, and must never write to the development database
+// Over .env: the tests must never write to the development database
 Object.assign(process.env, {
   DATABASE_URL: "postgres://postgres:postgres@localhost:5432/osoblyva_e2e",
   BETTER_AUTH_SECRET: "a-secret-that-only-the-tests-ever-use",

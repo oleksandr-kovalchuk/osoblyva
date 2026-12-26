@@ -30,7 +30,6 @@ export function signIn(email: string, password = PASSWORD) {
   return postAuth({ path: "/sign-in/email", body: { email, password } });
 }
 
-/** The session cookie of a response, as the browser would send it back. */
 function readCookie(response: Response): string {
   return response.headers
     .getSetCookie()

@@ -10,7 +10,6 @@ type MonthColumnProps = {
   onSelectDay: (date: IsoDate) => void;
 };
 
-/** The month on a computer's screen, where its days are big enough to click. */
 export function MonthColumn({ monday, today, data, onSelectDay }: MonthColumnProps) {
   const month = monthOfWeek(monday);
 

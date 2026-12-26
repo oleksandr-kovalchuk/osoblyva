@@ -21,7 +21,6 @@ const DAY_LABELS = {
 };
 
 type DaySheetProps = {
-  /** Null while the sheet is closed. */
   date: IsoDate | null;
   data: DiaryData;
   onChangeDay: (date: IsoDate) => void;
@@ -52,8 +51,8 @@ function DayList({ appointments, onEdit }: DayListProps) {
 }
 
 export function DaySheet({ date, data, onChangeDay, onEdit, onAdd, onClose }: DaySheetProps) {
-  // The day stays on the sheet while it slides away
   const isDesktop = useIsDesktop();
+  // Kept while the sheet slides away
   const [shownDate, setShownDate] = useState(date);
   if (date && date !== shownDate) setShownDate(date);
 

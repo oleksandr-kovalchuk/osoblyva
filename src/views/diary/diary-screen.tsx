@@ -44,7 +44,7 @@ function LoadedDiary({ dataPromise, ...props }: DiaryProps & { dataPromise: Prom
     <>
       <Week {...props} data={data} />
       <DaySheet
-        // The form takes the sheet's place and gives it back
+        // The form takes the sheet's place
         date={location.form ? null : location.day}
         data={data}
         onChangeDay={location.openDay}

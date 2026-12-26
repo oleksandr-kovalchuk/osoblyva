@@ -1,17 +1,16 @@
 import type { Page } from "@playwright/test";
 
-/** A day of the week by its title, such as "Вівторок, 12 січня"; П'ятниця as "П.ятниця". */
+/** The title is a pattern: П'ятниця as "П.ятниця". */
 export function getDay(page: Page, title: string) {
   return page.getByRole("button", { name: new RegExp(`^${title}`) });
 }
 
-/** A day on a computer, with its details; a window over the week hides it from roles. */
 export function getColumn(page: Page, title: string) {
   return (
     page
       .getByRole("listitem")
       .filter({ has: page.getByRole("heading", { name: title, exact: true }) })
-      // Past the phone's version of the same day, a hidden button
+      // Skips the phone's version, a hidden button
       .locator("> div")
   );
 }
@@ -24,7 +23,7 @@ export async function returnToApp(page: Page) {
   await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
 }
 
-/** The open sheet or window; Base UI gives its toasts the role of a dialog too. */
+/** Base UI's toasts are dialogs too. */
 export function getPanel(page: Page) {
   return page.getByRole("dialog").and(page.locator('[data-slot="dialog-content"]'));
 }

@@ -1,6 +1,5 @@
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
-/** For the owner's script: says why it must not work with this database, or null when it may. */
 export function checkDatabaseAddress(address: string, isProduction: boolean): string | null {
   const url = URL.parse(address);
   if (!url || !/^postgres(?:ql)?:$/.test(url.protocol)) return "Це не адреса бази.";

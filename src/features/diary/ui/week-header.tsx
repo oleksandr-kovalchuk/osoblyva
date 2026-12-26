@@ -23,7 +23,7 @@ export function WeekHeader({ monday, today, onGoToWeek, onAdd }: WeekHeaderProps
   const title = useRef<HTMLHeadingElement>(null);
 
   function handleToday() {
-    // The button is about to disappear, and would take the keyboard focus with it
+    // The button disappears and would take the focus with it
     title.current?.focus();
     onGoToWeek(currentWeek);
   }

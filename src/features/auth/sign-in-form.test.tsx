@@ -5,7 +5,7 @@ import { beforeEach, expect, test, vi } from "vitest";
 
 import { SignInForm } from "./sign-in-form";
 
-// Hoisted: the auth client keeps the `fetch` it finds when it is imported
+// Hoisted: the auth client takes `fetch` on import
 const fetchMock = vi.hoisted(() => {
   const mock = vi.fn<typeof fetch>();
   vi.stubGlobal("fetch", mock);

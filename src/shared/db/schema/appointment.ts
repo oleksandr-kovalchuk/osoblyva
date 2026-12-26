@@ -22,9 +22,9 @@ export const appointment = pgTable(
     userId: text()
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
-    // The client's ID of the save, so one sent again after a lost answer adds no second row
+    // From the client: a repeated save adds no second row
     requestId: uuid().notNull().defaultRandom(),
-    // The diary's wall-clock values, not a point in time: docs/decisions/0001
+    // Wall-clock values: docs/decisions/0001
     date: date({ mode: "string" }).notNull(),
     time: time({ precision: 0 }).notNull(),
     clientName: text().notNull(),

@@ -19,7 +19,7 @@ function insertAppointment(fields: Partial<NewAppointment> & Pick<NewAppointment
 test("stores a wall-clock date and time unchanged", async () => {
   const userId = await createUser();
 
-  // An hour that doesn't exist in Kyiv: the clocks go forward over it
+  // Kyiv has no such hour: the clocks go forward
   const [row] = await insertAppointment({ userId, date: "2027-03-28", time: "03:30" });
 
   expect(row?.date).toBe("2027-03-28");

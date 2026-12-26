@@ -37,7 +37,7 @@ test("a failed session query leaves its token out of the error and the log", asy
 
   expect(error).toBeInstanceOf(Error);
   expect(token.length).toBeGreaterThan(20);
-  // Next logs the whole error, its causes included
+  // Next logs an error with its causes
   expect(inspect([error, log.mock.calls], { depth: null })).not.toContain(token);
   expect(log).toHaveBeenCalled();
   log.mockRestore();

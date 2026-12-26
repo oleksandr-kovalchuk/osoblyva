@@ -24,7 +24,6 @@ function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) 
   );
 }
 
-/** A sheet at the bottom of a phone, a window in the middle of a computer's screen. */
 function DialogContent({ className, children, ...props }: DialogPrimitive.Popup.Props) {
   return (
     <DialogPrimitive.Portal data-slot="dialog-portal">

@@ -19,13 +19,13 @@ const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   try {
     const session = await auth.api.getSession({
       headers: requestHeaders,
-      // Extending it here would leave the cookie behind: see useKeepSignedIn
+      // `useKeepSignedIn` extends it: a render can't set the cookie
       query: { disableRefresh: true },
     });
     return session && { id: session.user.id, email: session.user.email };
   } catch (error) {
     logger.error({ source: "auth", ...describeError(error) }, "Session check failed");
-    // oxlint-disable-next-line preserve-caught-error -- it holds the session token, and Next logs an error with its causes
+    // oxlint-disable-next-line preserve-caught-error -- it holds the session token, and Next logs causes
     throw new Error("Session check failed");
   }
 });
@@ -40,7 +40,6 @@ export async function requireUserId(): Promise<string> {
   return userId;
 }
 
-/** For pages: without a session, leads to the sign-in page. */
 export async function requirePageUser(): Promise<SessionUser> {
   return (await getSessionUser()) ?? redirect("/sign-in");
 }

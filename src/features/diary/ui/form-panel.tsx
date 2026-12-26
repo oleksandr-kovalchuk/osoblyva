@@ -13,7 +13,7 @@ import { AppointmentForm, type FormStatus } from "./appointment-form";
 import { DiscardDialog } from "./discard-dialog";
 
 type FormLocation = NonNullable<DiaryLocation["form"]>;
-/** The appointment is kept from the moment of opening: a refresh may no longer have it. */
+/** A copy: a refresh may no longer have the appointment. */
 type Target = { key: string; form: FormLocation; appointment: Appointment | null };
 
 type FormPanelProps = {
@@ -45,7 +45,7 @@ function MissingAppointment({ onClose }: { onClose: () => void }) {
 export function FormPanel({ form, data, onReopen, onClose, onSaved }: FormPanelProps) {
   const timeInput = useRef<HTMLInputElement>(null);
   const [target, setTarget] = useState<Target | null>(null);
-  // "closed" from the master's decision to the change of the address
+  // "closed" until the address changes
   const [status, setStatus] = useState<FormStatus | "closed">("clean");
   const [isDiscardAsked, setIsDiscardAsked] = useState(false);
 
@@ -57,7 +57,7 @@ export function FormPanel({ form, data, onReopen, onClose, onSaved }: FormPanelP
   }
   if (!form && status === "closed") setStatus("clean");
 
-  // "Back" has already changed the address: put it back and ask, instead of losing the text
+  // "Back" has already changed the address: restore it and ask
   const hasUnsaved = status === "dirty" || status === "saving";
   const isLeftUnsaved = !form && hasUnsaved;
   const isShown = isLeftUnsaved || (!!form && status !== "closed");
@@ -77,7 +77,6 @@ export function FormPanel({ form, data, onReopen, onClose, onSaved }: FormPanelP
 
   function handleDone(date: IsoDate | null) {
     setStatus("closed");
-    // The question of whether to close may be open over the form
     setIsDiscardAsked(false);
     if (date) onSaved(date);
     else onClose();
@@ -96,7 +95,7 @@ export function FormPanel({ form, data, onReopen, onClose, onSaved }: FormPanelP
       }}
       onOpenChangeComplete={(open) => !open && setTarget(null)}
     >
-      {/* An existing appointment opens to be read first, without the keyboard */}
+      {/* No keyboard over an existing appointment */}
       <DialogContent initialFocus={target?.form.kind === "new" ? timeInput : undefined}>
         {isMissing && <MissingAppointment onClose={close} />}
         {target && !isMissing && (
@@ -110,7 +109,7 @@ export function FormPanel({ form, data, onReopen, onClose, onSaved }: FormPanelP
               timeInput.current = element;
             }}
             isShown={isShown}
-            // A save that goes on after closing must not open the form again
+            // A late save must not open the form again
             onStatusChange={(next) => {
               if (isShown) setStatus(next);
             }}

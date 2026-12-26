@@ -2,7 +2,6 @@ import { vi } from "vitest";
 
 import { db } from "@/shared/db/db";
 
-/** Every query fails, as after a statement timeout, until the end of the `using` block. */
 export function breakDatabase() {
   const failure = Object.assign(new Error("canceling statement due to statement timeout"), {
     code: "57014",

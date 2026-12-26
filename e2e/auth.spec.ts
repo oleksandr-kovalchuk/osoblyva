@@ -13,7 +13,7 @@ import { seedAppointment, test } from "./fixtures";
 import { expectInitialJsWithinBudget, expectNoAccessibilityViolations } from "./page-checks";
 
 async function fillCredentials(page: Page, email: string, password: string) {
-  // Visible only: Next keeps the page it navigated from, hidden
+  // Next keeps the previous page, hidden
   await page.getByLabel("Пошта").filter({ visible: true }).fill(email);
   await page.getByLabel("Пароль", { exact: true }).filter({ visible: true }).fill(password);
 }
@@ -96,7 +96,6 @@ for (const { path, button } of [
   { path: "/sign-up", button: "Зареєструватися" },
 ]) {
   test(`${path} waits for the page's code and keeps what is typed before it`, async ({ page }) => {
-    // A slow phone: the form is on the screen, its code isn't there yet
     const code = Promise.withResolvers<void>();
     await page.route("**/_next/static/**/*.js", async (route) => {
       await code.promise;

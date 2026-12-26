@@ -2,7 +2,6 @@ import { recordAuditEvent } from "@/shared/audit/audit-log";
 
 import { auth } from "./auth";
 
-/** For the owner's script: a master who forgot the password gets a new one. */
 export async function replacePassword(
   email: string,
   password: string,

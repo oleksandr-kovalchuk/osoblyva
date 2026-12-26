@@ -1,8 +1,8 @@
-/** A calendar date, such as "2027-01-12". */
+/** "2027-01-12" */
 export type IsoDate = string;
-/** Such as "2027-01". */
+/** "2027-01" */
 export type YearMonth = string;
-/** Both days included. */
+/** Inclusive. */
 export type DateRange = { from: IsoDate; to: IsoDate };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -18,12 +18,12 @@ function toIsoDate(date: Date): IsoDate {
   return date.toISOString().slice(0, "YYYY-MM-DD".length);
 }
 
-/** Days since Monday. */
+/** Monday is 0. */
 function weekdayIndex(date: IsoDate): number {
   return (toUtc(date).getUTCDay() + DAYS_IN_WEEK - 1) % DAYS_IN_WEEK;
 }
 
-/** Only this century: a year such as 9999 can come only from a mistyped address. */
+/** Only this century: other years are typos in the address. */
 export function isIsoDate(value: string): boolean {
   if (!/^20\d{2}-\d{2}-\d{2}$/.test(value)) return false;
   const date = toUtc(value);
@@ -50,7 +50,7 @@ export function monthOf(date: IsoDate): YearMonth {
   return date.slice(0, "YYYY-MM".length);
 }
 
-/** The month that holds most of the week. */
+/** The month with most of the week. */
 export function monthOfWeek(monday: IsoDate): YearMonth {
   return monthOf(addDays(monday, THURSDAY_OFFSET));
 }
@@ -61,12 +61,10 @@ export function addMonths(month: YearMonth, months: number): YearMonth {
   return monthOf(toIsoDate(date));
 }
 
-/** From the first day of one month to the last day of another, by default the same one. */
 export function monthRange(month: YearMonth, lastMonth = month): DateRange {
   return { from: `${month}-01`, to: addDays(`${addMonths(lastMonth, 1)}-01`, -1) };
 }
 
-/** What the week's screen shows: the week itself and the month in its corner. */
 export function weekAndMonthRange(monday: IsoDate): DateRange {
   const sunday = addDays(monday, SUNDAY_OFFSET);
   const month = monthRange(monthOfWeek(monday));
@@ -82,7 +80,6 @@ export function monthDays(month: YearMonth): IsoDate[] {
   return Array.from({ length }, (_, index) => addDays(from, index));
 }
 
-/** The day's column in a grid of weeks: 1 for Monday, 7 for Sunday. */
 export function weekdayColumn(date: IsoDate): number {
   return weekdayIndex(date) + 1;
 }

@@ -11,7 +11,7 @@ import { POST } from "./route";
 
 test("a database failure while signing in is logged without the email", async () => {
   const log = vi.spyOn(logger, "error").mockReturnValue();
-  // The library under test writes there itself
+  // Better Auth writes there itself
   const consoleLog = vi.spyOn(console, "error").mockReturnValue();
   using _broken = breakDatabase();
 

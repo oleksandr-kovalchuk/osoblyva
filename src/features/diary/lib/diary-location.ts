@@ -20,7 +20,7 @@ function resolveForm(newDate: IsoDate | null, id: string | null): DiaryLocation[
   return newDate ? { kind: "new", date: newDate } : null;
 }
 
-/** What the address opens; an invalid parameter counts as absent. */
+/** An invalid parameter counts as absent. */
 export function resolveLocation(params: DiaryParams, today: IsoDate): DiaryLocation {
   const day = keepIf(isIsoDate, params.day);
   const week = keepIf(isIsoDate, params.week);

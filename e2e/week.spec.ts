@@ -52,7 +52,7 @@ test("arrows, swipe and «Сьогодні» change the week", async ({ page, ma
 
   await page.getByRole("button", { name: "Сьогодні" }).click();
   await expect(getWeekTitle(page, "11–17 січня")).toBeVisible();
-  // The real clock of the server is in another week, so the address names this one
+  // The server's clock is in another week
   await expect(page).toHaveURL(WEEK);
   await page.goBack();
   await expect(getWeekTitle(page, "25–31 січня")).toBeVisible();
@@ -69,7 +69,6 @@ test("«Сьогодні» moves the keyboard focus to the week's title", async 
   await expect(getWeekTitle(page, "11–17 січня")).toBeFocused();
 });
 
-/** Every load of a page's data takes longer, as on a slow mobile connection. */
 async function slowDownLoads(page: Page) {
   await page.route("**/*", async (route) => {
     if (route.request().headers().rsc) await new Promise((resolve) => setTimeout(resolve, 700));
@@ -77,7 +76,7 @@ async function slowDownLoads(page: Page) {
   });
 }
 
-// The next week is in another month, whose appointments aren't here yet
+// The next week is in another month, not loaded yet
 for (const [action, act] of [
   [
     "a day is opened",

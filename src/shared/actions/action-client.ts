@@ -12,7 +12,6 @@ export class NotFoundError extends Error {
   override name = "NotFoundError";
 }
 
-/** Every action made with it has a session; it returns an error's code, never its text. */
 export const authActionClient = createSafeActionClient({
   defaultValidationErrorsShape: "flattened",
   defineMetadataSchema: () => z.object({ actionName: z.string() }),

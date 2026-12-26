@@ -56,7 +56,7 @@
   --accent-foreground: #3245be;
   --destructive: #b01d17;
   --border: #e0e3f0;
-  /* Darker than --border: a field's outline needs 3:1 */
+  /* A field's outline needs 3:1 */
   --input: #8288ab;
   --ring: #3245be;
   --radius: 0.875rem;
@@ -66,8 +66,7 @@
   --top-inset: env(safe-area-inset-top, 0px);
 }
 
-/* Over an app opened from the home screen, iOS 27 draws a blur that reaches about 20 px below the
-   status bar and can't be turned off (WebKit bug 301994). Only iOS has -webkit-touch-callout */
+/* iOS 27 blurs about 20 px below the status bar (WebKit bug 301994); the property is only in iOS */
 @supports (-webkit-touch-callout: none) {
   @media (display-mode: standalone) {
     :root {
@@ -84,12 +83,11 @@
     @apply bg-background text-foreground;
   }
   html {
-    /* The bottom button doesn't cover the focused element */
+    /* Keeps the focused element above the bottom button */
     @apply scroll-pb-24 font-sans;
   }
 }
 
-/* A day as a painted nail: the more appointments, the higher the polish */
 @utility nail {
   border-radius: 18px 18px 11px 11px / 23px 23px 10px 10px;
   background: linear-gradient(
@@ -106,7 +104,7 @@
   color-scheme: light;
 }
 
-/* Unlayered, to win over shadcn's classes */
+/* Unlayered to win over shadcn's classes */
 [aria-invalid="true"]:focus-visible,
 [data-slot="button"]:focus-visible {
   border-color: var(--ring);

@@ -16,7 +16,6 @@ type DayPickerProps = {
   onChange: (date: IsoDate) => void;
 };
 
-/** The seven days of a week; the arrows move to the same day of another week. */
 export function DayPicker({ date, counts, onChange }: DayPickerProps) {
   const monday = startOfWeek(date);
 

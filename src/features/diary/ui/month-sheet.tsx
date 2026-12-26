@@ -18,7 +18,6 @@ const MONTH_LABELS = {
 };
 
 type MonthSheetProps = {
-  /** Null while the sheet is closed. */
   month: YearMonth | null;
   monday: IsoDate;
   today: IsoDate;
@@ -37,8 +36,8 @@ export function MonthSheet({
   onSelectDay,
   onClose,
 }: MonthSheetProps) {
-  // The month stays on the sheet while it slides away
   const isDesktop = useIsDesktop();
+  // Kept while the sheet slides away
   const [shownMonth, setShownMonth] = useState(month);
   if (month && month !== shownMonth) setShownMonth(month);
 
@@ -53,7 +52,7 @@ export function MonthSheet({
             onNext={() => onChangeMonth(addMonths(shownMonth, 1))}
             onClose={onClose}
           />
-          {/* As tall as six weeks, so the arrows stay under the finger */}
+          {/* Six weeks tall, so the arrows don't move */}
           <div className="min-h-78 pt-2">
             <MonthCalendar
               month={shownMonth}

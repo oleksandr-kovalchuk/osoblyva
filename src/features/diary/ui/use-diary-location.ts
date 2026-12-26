@@ -18,14 +18,14 @@ function isLoaded({ monday, month }: DiaryLocation, loaded: LoadedPeriod): boole
 
 const NOTHING_OPEN = { day: null, month: null, new: null, edit: null };
 
-/** What the address opens, and the moves between its states; one per screen. */
+/** One per screen: it remembers what it opened. */
 export function useDiaryLocation(today: IsoDate, serverToday: IsoDate, loaded: LoadedPeriod) {
   const router = useRouter();
   const [addressParams, setParams] = useQueryStates(diaryParsers, { scroll: false });
-  // Ahead of the address only while `closeSaved` waits for the router
+  // Ahead of the address only during `closeSaved`
   const [params, showParams] = useOptimistic(addressParams);
   const location = resolveLocation(params, today);
-  // The addresses that this hook opened over a week, with that week: "Back" closes only those
+  // Address -> the week it was opened over; "Back" closes only these
   const openedOver = useRef(new Map<string, IsoDate>());
 
   const isPanelOpen = !!(location.day ?? location.month ?? location.form);
@@ -34,14 +34,14 @@ export function useDiaryLocation(today: IsoDate, serverToday: IsoDate, loaded: L
   const isWeekImplied = !params.week && !params.day && !params.new;
   const isServerInOtherWeek = isWeekImplied && startOfWeek(serverToday) !== currentWeek;
   useEffect(() => {
-    // The server loaded the week of its own today, so the address has to name the device's one
+    // The server's today can be in another week than the device's
     if (isServerInOtherWeek) {
       void setParams({ week: currentWeek }, { history: "replace", shallow: false });
     }
   }, [isServerInOtherWeek, currentWeek, setParams]);
 
-  // "Back" and "Forward" can lead to a week whose load Next dropped when they left it. Not `params`:
-  // they change a moment before the address that Next shows
+  // "Back" can lead to a week whose load Next dropped. Not `params`: they change before the
+  // address that Next shows
   const searchParams = useSearchParams();
   const search = searchParams.toString();
   const isAddressLoaded = isLoaded(resolveLocation(loadDiaryParams(searchParams), today), loaded);
@@ -52,7 +52,7 @@ export function useDiaryLocation(today: IsoDate, serverToday: IsoDate, loaded: L
 
   function move(patch: Partial<DiaryParams>, history: "push" | "replace"): string {
     const next = { ...params, ...patch };
-    // A shallow move drops a load under way, so it's only for a week that is already here
+    // A shallow move drops a load under way
     void setParams(patch, { history, shallow: isLoaded(resolveLocation(next, today), loaded) });
     return JSON.stringify(next);
   }
@@ -69,7 +69,6 @@ export function useDiaryLocation(today: IsoDate, serverToday: IsoDate, loaded: L
     move({ ...NOTHING_OPEN, week: toWeekParam(monday) }, isPanelOpen ? "replace" : "push");
   }
 
-  /** Shows another day or month on the same sheet, without a step of its own in history. */
   function turnTo(patch: Partial<DiaryParams>) {
     const week = openedOver.current.get(JSON.stringify(params));
     const address = move(patch, "replace");
@@ -96,7 +95,6 @@ export function useDiaryLocation(today: IsoDate, serverToday: IsoDate, loaded: L
     else if (isPanelOpen) close();
   }
 
-  /** Back to where the form was opened, now showing the day the appointment went to. */
   function closeSaved(date: IsoDate) {
     if (!location.day || location.day === date) {
       showWeekOf(date);
@@ -110,9 +108,8 @@ export function useDiaryLocation(today: IsoDate, serverToday: IsoDate, loaded: L
           router.replace(toDiaryAddress(next), { scroll: false });
         });
       };
-      // First back to the old day's sheet, so that "Back" doesn't find it under the new one. After a
-      // save that step loads the old day anew, so one full move has to follow it: `setParams` makes
-      // two, and on top of an unfinished load the router reloads the page or stops answering
+      // First back, or "Back" would find the old day. Not `setParams`: its two moves over an
+      // unfinished load make the router reload the page or hang
       window.addEventListener("popstate", showDay, { once: true });
       router.back();
     } else {

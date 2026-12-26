@@ -14,7 +14,7 @@ const { values: flags } = parseArgs({
 });
 
 let isMuted = false;
-// Shows the questions, but not what is typed as a secret
+// Hides what is typed as a secret
 const output = new Writable({
   write(chunk: Buffer, _encoding, done) {
     if (!isMuted) stdout.write(chunk);
@@ -32,16 +32,15 @@ async function askHidden(question: string): Promise<string> {
   return answer;
 }
 
-/** Returns what is wrong with the chosen database, or null. */
 async function chooseDatabase(): Promise<string | null> {
   if (!flags.production) {
     const { env } = await import("@/env");
     return checkDatabaseAddress(env.DATABASE_URL, false);
   }
   console.log("Це СПРАВЖНЯ база з даними майстрів.");
-  // Asked for each time, so that it stays neither in a file nor in the shell's history
+  // Asked each time, to stay out of files and the shell's history
   const address = (await askHidden("Адреса бази з Neon (не показується): ")).trim();
-  // oxlint-disable-next-line node/no-process-env -- the env module finds it when it's imported later
+  // oxlint-disable-next-line node/no-process-env -- the env module reads it when imported later
   process.env.DATABASE_URL = address;
   return checkDatabaseAddress(address, true);
 }
@@ -63,7 +62,7 @@ async function run(): Promise<string> {
     if (answer.trim().toLowerCase() !== CONFIRMATION) return "Скасовано. Нічого не змінено.";
   }
 
-  // Not at the top: importing it connects to the chosen database
+  // Not at the top: the import connects to the database
   const { replacePassword } = await import("@/shared/auth/replace-password");
   const result = await replacePassword(email, password);
   return result === "replaced"
@@ -74,7 +73,7 @@ async function run(): Promise<string> {
 try {
   console.log(await run());
 } catch (error) {
-  // Without the error itself, which holds the master's email
+  // Not the error itself: it holds the email
   const { error: name, code } = describeError(error);
   const reason = typeof code === "string" ? code : name;
   console.error(`Не вийшло (${reason}). Перевір адресу бази та інтернет.`);

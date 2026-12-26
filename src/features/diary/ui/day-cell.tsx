@@ -10,13 +10,11 @@ import { useFittingRows } from "./use-fitting-rows";
 type DayCellProps = {
   date: IsoDate;
   isToday: boolean;
-  /** Null while they load. */
   appointments: Appointment[] | null;
   onOpenDay: (date: IsoDate) => void;
   onOpenNew: (date: IsoDate) => void;
 };
 
-/** A day on a phone: as many times and names as fit; a tap shows the rest. */
 export function DayCell({ date, isToday, appointments, onOpenDay, onOpenNew }: DayCellProps) {
   const { ref, visible, hidden } = useFittingRows(appointments?.length ?? 0);
   const title = formatDayTitle(date);

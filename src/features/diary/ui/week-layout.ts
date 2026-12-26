@@ -1,4 +1,4 @@
-/** Two columns of days on a phone, two rows on a computer; the last cell is the month's. */
+/** The eighth cell is the month's. */
 export const WEEK_GRID_CLASS =
   "grid flex-1 grid-flow-col grid-cols-2 grid-rows-[repeat(4,minmax(7rem,1fr))] border-t lg:grid-flow-row lg:grid-cols-4 lg:grid-rows-[repeat(2,minmax(0,1fr))]";
 

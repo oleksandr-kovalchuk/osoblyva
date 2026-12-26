@@ -30,8 +30,7 @@ export function SignInForm() {
   });
 
   return (
-    // "post": a password manager can send the form before the page's code loads, and the password must
-    // not get into the address
+    // "post" keeps the password out of the address if it's sent before the code loads
     <form method="post" noValidate onSubmit={handleValidSubmit} className="flex flex-col gap-5">
       <EmailField {...register("email")} error={errors.email?.message} />
       <PasswordField

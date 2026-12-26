@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
-/** The same width as Tailwind's `lg`, where the week shows every detail itself. */
+/** Tailwind's `lg`. */
 const DESKTOP_QUERY = "(min-width: 64rem)";
 
 function subscribe(onChange: () => void) {
@@ -11,7 +11,7 @@ function subscribe(onChange: () => void) {
   return () => query.removeEventListener("change", onChange);
 }
 
-/** Only for what CSS can't switch, such as a modal sheet; false until the page is interactive. */
+/** Only for what CSS can't switch; false until hydration. */
 export function useIsDesktop(): boolean {
   return useSyncExternalStore(
     subscribe,

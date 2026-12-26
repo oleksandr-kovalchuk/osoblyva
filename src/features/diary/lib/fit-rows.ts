@@ -1,6 +1,6 @@
 type FitRowsInput = { total: number; height: number; rowHeight: number };
 
-/** How many rows a day's cell shows; when not all fit, the last line says how many are hidden. */
+/** The last line is for the number of hidden rows. */
 export function fitRows({ total, height, rowHeight }: FitRowsInput) {
   const lines = Math.floor(height / rowHeight);
   const visible = total <= lines ? total : Math.max(lines - 1, 0);

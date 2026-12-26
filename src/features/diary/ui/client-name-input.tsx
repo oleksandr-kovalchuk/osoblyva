@@ -14,14 +14,13 @@ type ClientNameInputProps = Omit<ComponentProps<typeof Input>, "value" | "onChan
   onSelectClient: (client: KnownClient) => void;
 };
 
-/** Base UI adds two hidden buttons that close the list, with no prop for their English name. */
+/** Base UI has no prop for the name of its hidden buttons. */
 function nameCloseButtons() {
   for (const button of document.querySelectorAll('[aria-label="Dismiss"]')) {
     button.setAttribute("aria-label", "Закрити підказки");
   }
 }
 
-/** A free text field that suggests the master's own clients. */
 export function ClientNameInput({
   value,
   clients,
@@ -36,7 +35,7 @@ export function ClientNameInput({
     <Autocomplete.Root
       items={matches}
       filter={null}
-      // An open list hides the rest of the form from screen readers, so an empty one stays closed
+      // An open list, even an empty one, hides the form from screen readers
       open={isOpen && matches.length > 0}
       onOpenChange={setIsOpen}
       value={value}

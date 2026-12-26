@@ -3,7 +3,7 @@
 import { useRef, type TouchEvent } from "react";
 
 const MIN_DISTANCE_PX = 60;
-/** Mostly along one axis, so scrolling the page doesn't turn it. */
+/** So that scrolling isn't a swipe. */
 const MIN_AXIS_RATIO = 1.5;
 
 type SwipeHandlers = Partial<Record<"onSwipeLeft" | "onSwipeRight" | "onSwipeDown", () => void>>;

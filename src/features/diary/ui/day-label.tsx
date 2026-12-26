@@ -3,7 +3,7 @@ import { cn } from "cn";
 import type { IsoDate } from "../lib/calendar";
 import { formatDayNumber, formatWeekday } from "../lib/format";
 
-/** "12 вт" as a diary shows it; hidden from screen readers, who get the full date beside it. */
+/** Screen readers get the full date beside it. */
 export function DayLabel({ date, isToday }: { date: IsoDate; isToday: boolean }) {
   return (
     <span

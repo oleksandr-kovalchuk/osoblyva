@@ -16,7 +16,7 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # Placeholders, not secrets, since pull request jobs run the PR's code
+    # Placeholders: pull request jobs run the PR's code
     env:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/osoblyva
       BETTER_AUTH_SECRET: a-placeholder-that-only-ci-ever-uses
@@ -38,7 +38,7 @@ jobs:
           path: .next/cache
           key: ${{ runner.os }}-nextjs-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('src/**') }}
           restore-keys: ${{ runner.os }}-nextjs-${{ hashFiles('pnpm-lock.yaml') }}-
-      # Before lint, which needs next typegen's route types
+      # Before lint, which needs the generated route types
       - run: pnpm typecheck
       - run: pnpm lint
       - name: Check that every schema change has its migration

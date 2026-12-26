@@ -19,16 +19,13 @@ function capitalize(text: string): string {
   return text.charAt(0).toLocaleUpperCase(LOCALE) + text.slice(1);
 }
 
-/** "12" */
 export const formatDayNumber = createFormatter({ day: "numeric" });
 
-/** "12 січня" */
 export const formatDayMonth = createFormatter({ day: "numeric", month: "long" });
 
-/** "вт" */
 export const formatWeekday = createFormatter({ weekday: "short" });
 
-/** "11–17 січня". Not `formatRange`, which adds a year to a week between two years. */
+/** Not `formatRange`: it adds a year to a week between two years. */
 export function formatWeekRange(monday: IsoDate): string {
   const sunday = addDays(monday, SUNDAY_OFFSET);
   return monthOf(monday) === monthOf(sunday)
@@ -36,18 +33,16 @@ export function formatWeekRange(monday: IsoDate): string {
     : `${formatDayMonth(monday)} – ${formatDayMonth(sunday)}`;
 }
 
-/** "Вівторок, 12 січня" */
 export function formatDayTitle(date: IsoDate): string {
   return `${capitalize(formatLongWeekday(date))}, ${formatDayMonth(date)}`;
 }
 
-/** "Січень 2027". Not one format, which adds "р." to the year. */
+/** Not one format: it adds "р." to the year. */
 export function formatMonth(month: YearMonth): string {
   const firstDay = `${month}-01`;
   return `${capitalize(formatMonthName(firstDay))} ${formatYear(firstDay)}`;
 }
 
-/** "3 записи", or "вільний день" when there are none. */
 export function formatCount(count: number): string {
   if (count === 0) return "вільний день";
   return `${count} ${COUNT_WORDS[pluralRules.select(count)] ?? "записів"}`;

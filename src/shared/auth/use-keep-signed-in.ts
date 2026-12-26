@@ -12,10 +12,7 @@ async function extendSession() {
   }
 }
 
-/**
- * Extends the session on each visit. Only this request can: a page's render can't set cookies, and
- * the server moves the cookie's end together with the session's.
- */
+/** Only this request can extend the session: a page's render can't set cookies. */
 export function useKeepSignedIn() {
   useEffect(() => {
     const handleVisibilityChange = () => {

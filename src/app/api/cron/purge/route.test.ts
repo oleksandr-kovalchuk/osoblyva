@@ -9,7 +9,7 @@ import { createSignedInUser } from "@/shared/testing/auth-requests";
 
 import { GET } from "./route";
 
-// Long ago: the other test files share the database, and their rows must outlive the job
+// Long ago: the job must not delete the rows of other test files
 const NOW = new Date("2020-04-15T12:00:00Z");
 
 function createRequest(authorization?: string) {
@@ -27,7 +27,6 @@ async function runJob(authorization?: string) {
   }
 }
 
-/** Two rows of the security log and two sessions, around the moment when each is due to go. */
 async function createData() {
   const ended = await createSignedInUser();
   const current = await createSignedInUser();

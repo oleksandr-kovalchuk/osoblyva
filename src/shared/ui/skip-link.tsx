@@ -1,5 +1,5 @@
 type SkipLinkProps = {
-  /** Unique across pages: Next keeps the page it navigated from in the document, hidden. */
+  /** Unique across pages: Next keeps the previous one in the document. */
   mainId: string;
 };
 

@@ -8,7 +8,7 @@ export const env = createEnv({
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
     BETTER_AUTH_SECRET: z.string().min(MIN_SECRET_LENGTH),
     BETTER_AUTH_URL: z.url({ protocol: /^https?$/ }),
-    // Only Vercel has it: without it, the daily job's route rejects every request
+    // Only Vercel has it
     CRON_SECRET: z.string().min(MIN_SECRET_LENGTH).optional(),
   },
   experimental__runtimeEnv: {},

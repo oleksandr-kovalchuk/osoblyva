@@ -8,7 +8,7 @@ import { Dialog, DialogContent } from "@/shared/ui/dialog";
 import { createAppointment } from "../actions";
 import { AppointmentForm } from "./appointment-form";
 
-// The real actions need a session and a database: actions.test.ts covers them
+// Covered by actions.test.ts
 vi.mock("../actions", () => ({
   createAppointment: vi.fn<() => Promise<unknown>>(),
   updateAppointment: vi.fn<() => Promise<unknown>>(),
