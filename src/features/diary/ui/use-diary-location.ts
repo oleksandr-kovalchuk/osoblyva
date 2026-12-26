@@ -68,14 +68,18 @@ export function useDiaryLocation(today: IsoDate, serverToday: IsoDate, loaded: L
   }
 
   /** Shows another day or month on the same sheet, without a step of its own in history. */
-  function turnTo(patch: Partial<DiaryParams>) {
-    const week = openedOver.current.get(JSON.stringify(params));
+  function turnTo(patch: Partial<DiaryParams>, sheet = params) {
+    const week = openedOver.current.get(JSON.stringify(sheet));
     const address = move(patch, "replace");
     if (week) openedOver.current.set(address, week);
   }
 
+  function isOpenedHere(): boolean {
+    return openedOver.current.get(JSON.stringify(params)) === location.monday;
+  }
+
   function close() {
-    if (openedOver.current.get(JSON.stringify(params)) === location.monday) {
+    if (isOpenedHere()) {
       router.back();
     } else if (location.form) {
       move({ new: null, edit: null }, "replace");
@@ -92,8 +96,18 @@ export function useDiaryLocation(today: IsoDate, serverToday: IsoDate, loaded: L
 
   /** Back to where the form was opened, now showing the day the appointment went to. */
   function closeSaved(date: IsoDate) {
-    if (location.day && location.day !== date) move({ ...NOTHING_OPEN, day: date }, "replace");
-    else showWeekOf(date);
+    if (!location.day || location.day === date) {
+      showWeekOf(date);
+    } else if (isOpenedHere()) {
+      // First back to the old day's sheet, so that "Back" doesn't find it under the new one
+      const sheet = { ...params, new: null, edit: null };
+      // In a task of its own: nuqs drops the moves made while the browser announces the step back
+      const showDay = () => setTimeout(() => turnTo({ ...NOTHING_OPEN, day: date }, sheet));
+      window.addEventListener("popstate", showDay, { once: true });
+      router.back();
+    } else {
+      move({ ...NOTHING_OPEN, day: date }, "replace");
+    }
   }
 
   return {

@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
-import { getDay, getPanel, swipe } from "./diary-locators";
+import { getDay, getPanel, getWeekTitle, swipe } from "./diary-locators";
 import { seedAppointment, test } from "./fixtures";
 import { expectNoAccessibilityViolations } from "./page-checks";
 
@@ -108,6 +108,39 @@ test("returns to the sheet after saving or closing the form", async ({ page, mas
   await expect(getTitle(page, "Середа, 13 січня")).toBeVisible();
   await expect(getRow(page, "Настя")).toBeVisible();
 });
+
+for (const { where, turnWeek, day, week } of [
+  { where: "in the same week", turnWeek: false, day: "Середа, 13 січня", week: "11–17 січня" },
+  { where: "in another week", turnWeek: true, day: "Середа, 20 січня", week: "18–24 січня" },
+]) {
+  for (const isClosedFirst of [false, true]) {
+    const way = isClosedFirst ? "after closing the new day" : "right away";
+    test(`Back skips the old day of a move to a day ${where}, ${way}`, async ({ page, master }) => {
+      await seedAppointment(master.userId, OLIA);
+      await openTuesday(page);
+      const panel = getPanel(page);
+      await panel.getByRole("button", { name: /Оля Бондар/ }).click();
+      if (turnWeek) await panel.getByRole("button", { name: "На тиждень пізніше" }).click();
+      await panel.getByRole("button", { name: day }).click();
+      await panel.getByRole("button", { name: "Зберегти" }).click();
+      await expect(getTitle(page, day)).toBeVisible();
+      await expect(getRow(page, "Оля Бондар")).toBeVisible();
+      await expect(page.locator("h1:visible")).toHaveText(week);
+
+      if (isClosedFirst) {
+        await page.keyboard.press("Escape");
+        await expect(panel).toBeHidden();
+        await expect(getWeekTitle(page, week)).toBeVisible();
+      }
+      await page.goBack();
+
+      await expect(panel).toBeHidden();
+      // Closing a day of the week it was opened over is itself a step back, out of the diary
+      if (isClosedFirst && !turnWeek) await expect(page).not.toHaveURL(/day=/);
+      else await expect(page).toHaveURL(WEEK);
+    });
+  }
+}
 
 test("restores a deleted appointment without leaving the sheet", async ({ page, master }) => {
   await seedAppointment(master.userId, OLIA);

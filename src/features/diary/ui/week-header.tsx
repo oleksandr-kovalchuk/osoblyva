@@ -2,6 +2,7 @@
 
 import { ChevronLeftIcon, ChevronRightIcon, PlusIcon, UserRoundIcon } from "lucide-react";
 import Link from "next/link";
+import { useRef } from "react";
 
 import { Button, buttonVariants } from "@/shared/ui/button";
 
@@ -19,17 +20,26 @@ type WeekHeaderProps = {
 
 export function WeekHeader({ monday, today, onGoToWeek, onAdd }: WeekHeaderProps) {
   const currentWeek = startOfWeek(today);
+  const title = useRef<HTMLHeadingElement>(null);
+
+  function handleToday() {
+    // The button is about to disappear, and would take the keyboard focus with it
+    title.current?.focus();
+    onGoToWeek(currentWeek);
+  }
 
   return (
     <header className="flex min-h-16 items-center ps-4 pe-1 pt-[env(safe-area-inset-top)] lg:min-h-19 lg:pe-3">
       <h1
+        ref={title}
+        tabIndex={-1}
         aria-live="polite"
-        className="me-auto text-xl leading-tight font-bold tracking-tight text-balance lg:me-3 lg:min-w-60 lg:text-2xl"
+        className="me-auto text-xl leading-tight font-bold tracking-tight text-balance outline-none lg:me-3 lg:min-w-60 lg:text-2xl"
       >
         {formatWeekRange(monday)}
       </h1>
       {monday !== currentWeek && (
-        <Button variant="ghost" className="px-2 lg:order-1" onClick={() => onGoToWeek(currentWeek)}>
+        <Button variant="ghost" className="px-2 lg:order-1" onClick={handleToday}>
           Сьогодні
         </Button>
       )}

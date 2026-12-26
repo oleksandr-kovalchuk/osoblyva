@@ -58,6 +58,17 @@ test("arrows, swipe and «Сьогодні» change the week", async ({ page, ma
   await expect(getWeekTitle(page, "25–31 січня")).toBeVisible();
 });
 
+test("«Сьогодні» moves the keyboard focus to the week's title", async ({
+  page,
+  master: _master,
+}) => {
+  await page.goto("/?week=2027-01-25");
+
+  await page.getByRole("button", { name: "Сьогодні" }).press("Enter");
+
+  await expect(getWeekTitle(page, "11–17 січня")).toBeFocused();
+});
+
 /** Every load of a page's data takes longer, as on a slow mobile connection. */
 async function slowDownLoads(page: Page) {
   await page.route("**/*", async (route) => {

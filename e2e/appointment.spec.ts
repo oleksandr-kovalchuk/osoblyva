@@ -48,6 +48,12 @@ async function openToEdit(page: Page, userId: string) {
   return { ...form, id };
 }
 
+/** The hidden buttons that let a screen reader close the open suggestions. */
+async function expectUkrainianCloseButtons(page: Page) {
+  await expect(page.getByRole("button", { name: "Dismiss" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Закрити підказки" })).toHaveCount(2);
+}
+
 /** Runs `handle` for the first request of a Server Action; the later ones go through. */
 async function interceptFirstAction(page: Page, handle: (route: Route) => Promise<void>) {
   let isFirst = true;
@@ -107,10 +113,13 @@ test("fills the name and phone from a suggestion", async ({ page, master }) => {
   await form.name.pressSequentially("бон");
   const suggestion = page.getByRole("option", { name: "Оля Бондар 067 000 12 34" });
   await expect(suggestion).toBeVisible();
+  await expectUkrainianCloseButtons(page);
   await page.keyboard.press("Escape");
   await expect(suggestion).toBeHidden();
   await expect(form.name).toHaveValue("бон");
   await form.name.pressSequentially("д");
+  await expect(suggestion).toBeVisible();
+  await expectUkrainianCloseButtons(page);
   await suggestion.click();
 
   await expect(form.name).toHaveValue("Оля Бондар");

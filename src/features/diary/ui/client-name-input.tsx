@@ -14,6 +14,13 @@ type ClientNameInputProps = Omit<ComponentProps<typeof Input>, "value" | "onChan
   onSelectClient: (client: KnownClient) => void;
 };
 
+/** Base UI adds two hidden buttons that close the list, with no prop for their English name. */
+function nameCloseButtons() {
+  for (const button of document.querySelectorAll('[aria-label="Dismiss"]')) {
+    button.setAttribute("aria-label", "Закрити підказки");
+  }
+}
+
 /** A free text field that suggests the master's own clients. */
 export function ClientNameInput({
   value,
@@ -39,7 +46,10 @@ export function ClientNameInput({
       <Autocomplete.Input {...inputProps} render={<Input />} />
       <Autocomplete.Portal>
         <Autocomplete.Positioner sideOffset={6} align="start" className="z-50 outline-none">
-          <Autocomplete.Popup className="w-(--anchor-width) min-w-64 rounded-xl border bg-popover p-1 text-popover-foreground shadow-lg outline-none">
+          <Autocomplete.Popup
+            ref={nameCloseButtons}
+            className="w-(--anchor-width) min-w-64 rounded-xl border bg-popover p-1 text-popover-foreground shadow-lg outline-none"
+          >
             <Autocomplete.List aria-label="Твої клієнти">
               {(client: KnownClient) => (
                 <Autocomplete.Item
