@@ -1,4 +1,4 @@
-# Особлива
+# Osoblyva
 
 A diary for beauty masters: the whole week on one screen, a client written down in a few taps.
 

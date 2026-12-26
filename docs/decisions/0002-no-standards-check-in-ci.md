@@ -1,17 +1,17 @@
-# 0002: У CI немає перевірки шаблону
+# 0002: CI has no standards check
 
-Дата: 2026-12-26
+Date: 2026-12-26
 
-## Рішення
+## Decision
 
-З `ci.yml` прибрано крок `peppernode/dev-standards`. Це відхилення від вимоги шаблону запускати свою перевірку в кожному Pull Request.
+The `peppernode/dev-standards` step is removed from `ci.yml`. This deviates from the standards' requirement to run their check in every Pull Request.
 
-## Чому
+## Why
 
-Репозиторій шаблону приватний і належить іншому власнику, тому GitHub не може завантажити його тут. Через це падало все завдання, ще до першого кроку.
+The standards' repository is private and belongs to another owner, so GitHub can't download it here. Because of this the whole job failed, before its first step.
 
-## Наслідки
+## Consequences
 
-- Решта перевірок у CI лишається.
-- Про зміни в шаблоні ніхто не нагадає сам: `pnpm standards check` запускаємо вручну на комп'ютері, який має доступ до шаблону.
-- Якщо шаблон стане доступним для цього репозиторію, крок повертаємо.
+- The other checks stay in CI.
+- Nothing will point out changes in the standards by itself: `pnpm standards check` is run by hand on a computer that has access to them.
+- If the standards become available to this repository, the step comes back.

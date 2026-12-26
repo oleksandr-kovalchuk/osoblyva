@@ -15,7 +15,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Project
 
-«Особлива» is a diary for beauty masters who work alone: a week on one screen, a client written down in a few taps. The interface is in Ukrainian, on «ти».
+Osoblyva is a diary for beauty masters who work alone: a week on one screen, a client written down in a few taps. The interface is in Ukrainian and addresses the master informally; the documentation is in English.
 
 - What and why: [design](docs/superpowers/specs/2026-12-26-diary-design.md), [mockup](docs/superpowers/specs/2026-12-26-diary-mockup.html), [plan](docs/superpowers/plans/2026-12-26-diary.md). Where they differ, the design wins.
 - Deviations: [.claude/rules/deviations.md](.claude/rules/deviations.md), reasons in [docs/decisions/](docs/decisions/).

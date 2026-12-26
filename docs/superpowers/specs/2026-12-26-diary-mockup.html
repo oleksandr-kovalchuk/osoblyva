@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="uk">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Розворот тижня: деталі запису</title>
+    <title>Week spread: appointment details</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -57,7 +57,7 @@
         flex: none;
       }
 
-      /* сторінка порівняння */
+      /* comparison page */
       .wrap {
         max-width: 1200px;
         margin: 0 auto;
@@ -119,7 +119,7 @@
         border-radius: 20px;
       }
 
-      /* пристрої */
+      /* devices */
       .dev {
         position: relative;
         background: var(--paper);
@@ -189,7 +189,7 @@
         transform: scale(0.985);
       }
 
-      /* тиждень */
+      /* week */
       .week {
         flex: 1;
         min-height: 0;
@@ -286,7 +286,7 @@
         background: var(--main);
       }
 
-      /* Б2: розгорнутий день */
+      /* B2: expanded day */
       .small .lines,
       .small .mini {
         opacity: 0;
@@ -328,7 +328,7 @@
         }
       }
 
-      /* запис із деталями */
+      /* appointment with details */
       .row {
         display: flex;
         align-items: flex-start;
@@ -390,7 +390,7 @@
         background: var(--tint);
       }
 
-      /* шторки */
+      /* sheets */
       .scrim {
         position: absolute;
         inset: 0;
@@ -612,7 +612,7 @@
         color: #c9d1ff;
       }
 
-      /* комп'ютер */
+      /* computer */
       .desk .bar {
         padding: 16px 20px;
         min-height: 0;
@@ -718,27 +718,27 @@
   </head>
   <body>
     <div class="wrap">
-      <h1>Затверджений макет: розворот тижня</h1>
+      <h1>Approved mockup: the week spread</h1>
       <p class="lead">
-        Торкнись дня із записами, щоб побачити деталі. Торкнись запису, щоб змінити його чи
-        видалити. Вільний день одразу відкриває форму.
+        Tap a day with appointments to see the details. Tap an appointment to change or delete it. A
+        free day opens the form right away.
       </p>
       <main class="board">
         <section class="variant">
-          <h2>На телефоні</h2>
-          <div class="dev phone" id="sheet"></div>
+          <h2>On the phone</h2>
+          <div class="dev phone" id="sheet" lang="uk"></div>
           <div class="about">
-            <p>Довгу нотатку видно цілком. Стрілками можна перейти на сусідній день.</p>
+            <p>A long note is shown in full. The arrows lead to the neighbouring days.</p>
           </div>
         </section>
       </main>
       <section class="wide">
-        <h2>На комп'ютері</h2>
-        <div class="scroll"><div class="dev desk" id="desk"></div></div>
+        <h2>On the computer</h2>
+        <div class="scroll"><div class="dev desk" id="desk" lang="uk"></div></div>
         <div class="about">
           <p>
-            Той самий розворот, але телефони й нотатки видно одразу, без кліків. Натискаєш на запис,
-            щоб змінити його, або на плюс, щоб додати новий.
+            The same spread, but phone numbers and notes are visible at once, without clicks. Click
+            an appointment to change it, or the plus to add a new one.
           </p>
         </div>
       </section>

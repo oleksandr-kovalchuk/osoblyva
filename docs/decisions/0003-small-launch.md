@@ -1,25 +1,25 @@
-# 0003: Запуск для кількох майстрів без повного набору з шаблону
+# 0003: A launch for a few masters without everything the standards ask for
 
-Дата: 2026-12-26
+Date: 2026-12-26
 
-## Рішення
+## Decision
 
-Застосунок працює на безплатних Vercel і Neon. Від вимог шаблону до робочого сервісу відходимо так:
+The app runs on free Vercel and Neon. It deviates from the standards' production requirements as follows:
 
-- Зміни пушимо прямо в `main`, без Pull Request.
-- Немає тестового середовища: Vercel збирає лише `main`.
-- Немає Renovate, моніторингу помилок і доступності.
-- Немає команди, що вивантажує дані майстра.
-- Немає власних копій бази й щоквартальної перевірки відновлення.
+- Changes are pushed straight to `main`, without a Pull Request.
+- There is no staging: Vercel builds only `main`.
+- There is no Renovate, error monitoring or uptime monitoring.
+- There is no command that exports a master's data.
+- There are no database backups of our own and no quarterly restore check.
 
-## Чому
+## Why
 
-Користується одна людина, згодом, можливо, 2–3. Замовник хоче найпростіший і безплатний запуск і відмовився від копій бази, листів про збої та тестової копії.
+One person uses it, later possibly 2–3. The owner wants the simplest, free launch and declined database backups, emails about failures and a test copy.
 
-## Наслідки
+## Consequences
 
-- Від поганої версії захищають перевірки на GitHub: без них Vercel не випускає її на сайт. Міграції застосовуються ще до кінця перевірок, тому кожна має бути сумісна з попереднім кодом.
-- Про збій дізнаємося від майстра. Журнали Vercel зберігаються лише годину.
-- Базу можна повернути в Neon щонайбільше на 6 годин назад.
-- Залежності оновлюємо вручну. Про відомі вразливості попереджає `pnpm audit` у CI, але тільки коли щось пушимо.
-- Якщо застосунок стане платним або користувачів побільшає, це рішення переглядаємо.
+- The checks on GitHub protect against a bad version: without them Vercel doesn't release it to the site. Migrations are applied before the checks finish, so each has to be compatible with the previous code.
+- We learn about a failure from the master. Vercel keeps its logs for only an hour.
+- The database can be restored in Neon at most 6 hours back.
+- Dependencies are updated by hand. `pnpm audit` in CI warns about known vulnerabilities, but only when something is pushed.
+- If the app becomes paid or gets more users, this decision is reviewed.

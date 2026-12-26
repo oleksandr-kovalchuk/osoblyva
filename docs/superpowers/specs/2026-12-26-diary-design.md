@@ -1,167 +1,169 @@
-# «Особлива»: записник для б'юті-майстрів
+# Osoblyva: a diary for beauty masters
 
-Дата: 2026-12-26. Статус: затверджено замовником 2026-12-26.
+Date: 2026-12-26. Status: approved by the owner on 2026-12-26.
 
-Макет: [2026-12-26-diary-mockup.html](2026-12-26-diary-mockup.html) (відкрити в браузері, екрани працюють). Якщо макет і цей документ розходяться, правий документ.
+Mockup: [2026-12-26-diary-mockup.html](2026-12-26-diary-mockup.html) (open it in a browser, the screens work). Where the mockup and this document differ, the document wins.
 
-Позначка **[моє рішення]** означає, що це пропозиція Claude, а не слова замовника.
+**[my decision]** marks a proposal by Claude, not the owner's words.
 
-## Навіщо
+Interface texts are quoted in Ukrainian, as the app shows them, with a translation in brackets.
 
-Багато майстрів ведуть записи клієнтів у паперовому записнику. Це просто, і саме цю простоту треба перенести в смартфон. Застосунок не має перетворитися на CRM.
+## Why
 
-**Для кого:** майстер, який працює сам на себе (манікюр, брови, волосся тощо). Записує сам, часто з телефону й між клієнтами.
+Many masters keep their clients' appointments in a paper diary. It's simple, and that simplicity is what has to move to the phone. The app must not turn into a CRM.
 
-## Цілі
+**Who it's for:** a master who works alone (nails, brows, hair and so on). They write appointments down themselves, often on the phone and between clients.
 
-- Перший екран одразу показує весь тиждень: хто й на коли записаний.
-- Записати постійну клієнтку можна за кілька дотиків: день, час, перші літери імені, підказка, «Записати».
-- Телефон, нотатка й дзвінок доступні за один дотик до дня.
-- Спершу мобільний, але на комп'ютері теж зручно.
+## Goals
 
-## Чого не робимо в першій версії
+- The first screen shows the whole week at once: who is coming and when.
+- A regular client is written down in a few taps: day, time, the first letters of the name, a suggestion, "Записати" (Write down).
+- The phone number, the note and a call are one tap on the day away.
+- Mobile first, but comfortable on a computer too.
 
-Онлайн-запис для клієнтів, нагадування клієнтам, послуги, ціни, тривалість, статистика, склад, команди салонів, картка клієнта з історією, пошук, робота без інтернету, вхід через Google, листи (підтвердження пошти й скидання пароля), темна тема, інші мови, публікація в App Store і Google Play.
+## Not in the first version
 
-## Провал, навіть якщо все працює
+Online booking for clients, reminders to clients, services, prices, durations, statistics, stock, salon teams, a client card with history, search, working offline, sign-in with Google, emails (address confirmation and password reset), a dark theme, other languages, publishing in the App Store and Google Play.
 
-- Записати клієнта довше, ніж ручкою на папері.
-- Перед першим записом треба щось налаштовувати.
-- Майстер бачить чужі записи.
+## A failure even if everything works
 
-## Як обирали
+- Writing a client down takes longer than with a pen on paper.
+- Something has to be set up before the first appointment.
+- A master sees someone else's appointments.
 
-| Питання                | Варіанти                                                                                                                                                                                                                   | Обрано й чому                                                                                                               |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Робота без інтернету   | 1) тільки з інтернетом: найпростіше, але без зв'язку не відкриється; 2) без інтернету можна дивитися: треба безпечно зберігати дані в телефоні; 3) без інтернету можна все: найближче до паперу, але складна синхронізація | **1**, вибір замовника. Варіант 2 можна додати пізніше                                                                      |
-| Що в записі            | один рядок тексту; кілька полів; повна форма з послугами                                                                                                                                                                   | **Кілька полів**, обов'язкові лише час та ім'я                                                                              |
-| Перший екран           | стрічка днів; розворот тижня; місяць і день                                                                                                                                                                                | **Розворот тижня**, колір «волошка»                                                                                         |
-| Деталі дня на телефоні | шторка знизу (Б1); клітинка розгортається (Б2)                                                                                                                                                                             | **Шторка знизу**                                                                                                            |
-| Вхід                   | Google; пошта й пароль                                                                                                                                                                                                     | **Пошта й пароль**. Google, можливо, пізніше                                                                                |
-| Листи                  | підтвердження пошти й скидання пароля через Resend; без листів                                                                                                                                                             | **Без листів**, вибір замовника. Майстрів спершу небагато, і він їх знає. Додати, коли почнуть реєструватися незнайомі люди |
-| Основа                 | Next.js за шаблоном `peppernode/dev-standards`; React + Vite з окремим сервером                                                                                                                                            | **Next.js**, вибір замовника. Сервер і база в одному проєкті                                                                |
+## How we chose
 
-## Екрани
+| Question                  | Options                                                                                                                                                                                                              | Chosen and why                                                                                                                           |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Working offline           | 1) online only: the simplest, but it won't open without a connection; 2) viewing works offline: data has to be stored safely on the phone; 3) everything works offline: the closest to paper, but syncing is complex | **1**, the owner's choice. Option 2 can be added later                                                                                   |
+| What an appointment holds | one line of text; a few fields; a full form with services                                                                                                                                                            | **A few fields**, only the time and the name are required                                                                                |
+| First screen              | a feed of days; a week spread; a month and a day                                                                                                                                                                     | **The week spread**, in the "cornflower" colour                                                                                          |
+| Day details on the phone  | a sheet from the bottom (B1); the cell expands (B2)                                                                                                                                                                  | **The sheet from the bottom**                                                                                                            |
+| Sign-in                   | Google; email and password                                                                                                                                                                                           | **Email and password**. Google possibly later                                                                                            |
+| Emails                    | address confirmation and password reset through Resend; no emails                                                                                                                                                    | **No emails**, the owner's choice. There are few masters at first, and the owner knows them. To be added once strangers start signing up |
+| Foundation                | Next.js from the `peppernode/dev-standards` template; React + Vite with a separate server                                                                                                                            | **Next.js**, the owner's choice. The server and the database are in one project                                                          |
 
-### Тиждень (`/`)
+## Screens
 
-**Телефон.** Сітка 2 × 4 на всю висоту: ліворуч пн–чт, праворуч пт–нд і плитка місяця. Тиждень починається з понеділка.
+### Week (`/`)
 
-- Клітинка дня: число, день тижня (або «сьогодні»), рядки «час ім'я» за часом. Довге ім'я обрізається.
-- Якщо записи не вміщаються, останній рядок каже «ще 2». Клітинка не нижча за 112 px; на низькому екрані сторінка прокручується. **[моє рішення]**
-- Угорі діапазон дат («11–17 січня»), стрілки тижнів і «Сьогодні», якщо відкрито інший тиждень. Свайп убік теж гортає тижні. **[моє рішення]**
-- Внизу велика кнопка «Записати». Вона відкриває форму на сьогодні, а в іншому тижні на його понеділок.
-- День із записами відкриває шторку дня, вільний день одразу відкриває форму.
+**Phone.** A 2 × 4 grid over the full height: Mon–Thu on the left, Fri–Sun and the month tile on the right. The week starts on Monday.
 
-**Плитка місяця.** Дні показано «нігтиками»: 0 записів порожній, далі зафарбований на 30, 48, 64, 80 і 100 % (5 і більше). Поточний тиждень виділено. Показуємо місяць, на який припадає четвер відкритого тижня. На телефоні дотик до плитки відкриває шторку з великим календарем і стрілками місяців; день у ньому переводить на свій тиждень. **[моє рішення]**
+- A day's cell: the number, the weekday (or "сьогодні" (today)), "time name" lines ordered by time. A long name is cut off.
+- If the appointments don't fit, the last line says "ще 2" (2 more). A cell is at least 112 px high; on a low screen the page scrolls. **[my decision]**
+- At the top, the range of dates ("11–17 січня" (11–17 January)), arrows for the weeks and "Сьогодні" (Today) if another week is open. A sideways swipe also turns the weeks. **[my decision]**
+- At the bottom, a big "Записати" (Write down) button. It opens the form for today, or for the Monday of another week.
+- A day with appointments opens the day sheet, a free day opens the form right away.
 
-**Комп'ютер (від 1024 px).** Сітка 4 × 2. Телефон і нотатку видно прямо в клітинці, довгий список прокручується в ній. Клік на запис відкриває форму у вікні по центру, плюс у клітинці створює запис на цей день. Дні в календарі місяця клікабельні. До 1024 px показуємо телефонний вигляд. **[моє рішення: межа 1024 px]**
+**Month tile.** Days are shown as "nails": empty for 0 appointments, then filled to 30, 48, 64, 80 and 100% (5 and more). The current week is highlighted. The month shown is the one the open week's Thursday falls in. On the phone, a tap on the tile opens a sheet with a big calendar and arrows for the months; a day in it leads to its week. **[my decision]**
 
-### Шторка дня (телефон)
+**Computer (from 1024 px).** A 4 × 2 grid. The phone number and the note are visible right in the cell, and a long list scrolls inside it. A click on an appointment opens the form in a centred dialog, the plus in a cell creates an appointment on that day. Days in the month calendar are clickable. Below 1024 px the phone layout is shown. **[my decision: the 1024 px boundary]**
 
-- Заголовок «Вівторок, 12 січня», стрілки на сусідні дні. Перехід за межі тижня гортає й тиждень.
-- Запис: час, ім'я, нотатка повністю, телефон. Якщо телефон є, поруч кнопка дзвінка (`tel:`).
-- Дотик до запису відкриває його форму. Після збереження чи закриття повертаємось у шторку.
-- Кнопка «Записати на 12 січня». Закривається дотиком поза шторкою, ручкою вгорі, Escape і кнопкою «Назад».
+### Day sheet (phone)
 
-### Форма запису
+- The title "Вівторок, 12 січня" (Tuesday, 12 January), arrows to the neighbouring days. Going past the end of the week turns the week too.
+- An appointment: the time, the name, the full note, the phone number. If there is a phone number, a call button (`tel:`) is next to it.
+- A tap on an appointment opens its form. After saving or closing, we return to the sheet.
+- The button "Записати на 12 січня" (Write down for 12 January). The sheet is closed by a tap outside it, the handle at the top, Escape and the "Back" button.
 
-| Поле    | Правила                                                                                                       |
-| ------- | ------------------------------------------------------------------------------------------------------------- |
-| День    | Сім нігтиків тижня, один дотик. Стрілки поруч перемикають тиждень, щоб перенести запис далі **[моє рішення]** |
-| Час     | Обов'язковий. Цифрова клавіатура, `1430` стає `14:30`, `9` стає `09:00`                                       |
-| Ім'я    | Обов'язкове, до 80 символів                                                                                   |
-| Телефон | Необов'язковий, до 30 символів. Зберігаємо, як введено, без перевірки формату **[моє рішення]**               |
-| Нотатка | Необов'язкова, до 1000 символів, поле росте разом із текстом                                                  |
+### Appointment form
 
-- **Підказка імені:** після першої літери до 3 збігів серед попередніх записів цього майстра, найновіші перші. Вибір заповнює ім'я й телефон. Однакове ім'я з різними телефонами показуємо окремо. Окремого списку клієнтів немає.
-- **Помилки** під полем: «Впиши ім'я», «Вкажи час, наприклад 10:00».
-- **Після збереження:** «Записано: Оля, вт 12 січня, 10:00».
-- **Видалення:** без додаткового питання, але 5 секунд є кнопка «Повернути».
-- **Закриття зі змінами:** питаємо «Закрити без збереження?», а під час збереження — «Зміни ще зберігаються. Закрити?». **[моє рішення]**
-- Два записи на той самий час і записи на минулі дні дозволено, як на папері. **[моє рішення]**
+| Field | Rules                                                                                                                       |
+| ----- | --------------------------------------------------------------------------------------------------------------------------- |
+| Day   | Seven nails of the week, one tap. The arrows next to them switch the week, to move an appointment further **[my decision]** |
+| Time  | Required. Numeric keyboard, `1430` becomes `14:30`, `9` becomes `09:00`                                                     |
+| Name  | Required, up to 80 characters                                                                                               |
+| Phone | Optional, up to 30 characters. Stored as typed, without checking the format **[my decision]**                               |
+| Note  | Optional, up to 1000 characters, the field grows with the text                                                              |
 
-### Вхід
+- **Name suggestion:** after the first letter, up to 3 matches among this master's earlier appointments, newest first. Choosing one fills in the name and the phone number. The same name with different phone numbers is shown separately. There is no separate list of clients.
+- **Errors** under the field: "Впиши ім'я" (Enter a name), "Вкажи час, наприклад 10:00" (Enter a time, for example 10:00).
+- **After saving:** "Записано: Оля, вт 12 січня, 10:00" (Written down: Olia, Tue 12 January, 10:00).
+- **Deleting:** without an extra question, but with a "Повернути" (Bring back) button for 5 seconds.
+- **Closing with changes:** we ask "Закрити без збереження?" (Close without saving?), and while saving, "Зміни ще зберігаються. Закрити?" (The changes are still being saved. Close?). **[my decision]**
+- Two appointments at the same time and appointments on past days are allowed, as on paper. **[my decision]**
 
-- Сторінки: вхід і реєстрація.
-- Для реєстрації потрібні лише пошта й пароль від 8 символів. Ім'я не питаємо. **[моє рішення]**
-- Після реєстрації відкривається сторінка входу, автоматичного входу немає (`autoSignIn: false`). Відповідь однакова, чи є вже такий акаунт, чи немає.
-- На сторінці входу є підказка: «Не пам'ятаєш пароль? Напиши тому, хто дав тобі доступ».
-- Забутий пароль замінює замовник командою в терміналі: вона питає пошту й новий пароль, не показує його й завершує всі відкриті сеанси майстра.
-- Вхід зберігається 90 днів і продовжується, поки застосунком користуються: записник має відкриватися одразу. **[моє рішення]**
-- Без входу будь-яка сторінка веде на вхід. Рекламної сторінки немає.
+### Sign-in
 
-### Акаунт **[моє рішення]**
+- Pages: sign-in and sign-up.
+- Signing up needs only an email and a password of at least 8 characters. We don't ask for a name. **[my decision]**
+- After signing up, the sign-in page opens; there is no automatic sign-in (`autoSignIn: false`). The response is the same whether or not such an account already exists.
+- The sign-in page has a hint: "Не пам'ятаєш пароль? Напиши тому, хто дав тобі доступ" (Forgot your password? Write to the person who gave you access).
+- The owner replaces a forgotten password with a command in the terminal: it asks for the email and the new password, doesn't show it and ends all of the master's open sessions.
+- A sign-in lasts 90 days and is extended while the app is being used: a diary has to open at once. **[my decision]**
+- Without a sign-in, every page leads to the sign-in page. There is no landing page.
 
-Проста сторінка з іконки у верхній панелі: пошта, «Вийти», «Видалити акаунт». Видалення просить пароль і назавжди стирає всі записи.
+### Account **[my decision]**
 
-### Стани
+A simple page behind an icon in the top bar: the email, "Вийти" (Sign out), "Видалити акаунт" (Delete account). Deleting asks for the password and erases all appointments forever.
 
-- **Порожній тиждень:** звичайна сітка, навчальних екранів немає.
-- **Завантаження:** сітка з числами днів видно одразу, записи з'являються в ній.
-- **Немає зв'язку:** смужка «Немає інтернету». Якщо зберегти не вдалося, форма лишається відкритою з усім текстом і пропонує спробувати ще раз. Повторна спроба не створює другого запису. Якщо форму вже закрили, про невдачу каже повідомлення.
-- **Два пристрої:** коли повертаєшся до застосунку, дані оновлюються. Якщо той самий запис змінили двічі, лишається останнє збереження. **[моє рішення]**
+### States
 
-## Вигляд
+- **Empty week:** the ordinary grid, no tutorial screens.
+- **Loading:** the grid with the day numbers is visible at once, the appointments appear in it.
+- **No connection:** a "Немає інтернету" (No internet) strip. If saving fails, the form stays open with all its text and offers to try again. Trying again doesn't create a second appointment. If the form has already been closed, a message tells about the failure.
+- **Two devices:** the data is refreshed on returning to the app. If the same appointment was changed twice, the last save stays. **[my decision]**
 
-- Кольори: текст `#171B3D`, другорядний текст `#585D7E`, лінії `#E0E3F0`, порожній нігтик `#EEF0F8`, основний `#3245BE`, заливка нігтика `#B5C0F8`, фон сьогоднішнього дня `#EFF1FE`, папір `#FFFFFF`, помилка `#B01D17`.
-- Шрифт Onest (400–700) з кирилицею, підключений через `next/font`.
-- Нігтик є єдиною прикрасою. Решта спокійна: лінії замість карток, без градієнтів.
-- Зони дотику від 44 px, контраст WCAG AA, видимий фокус, повага до `prefers-reduced-motion`.
-- Тексти українською, на «ти». Назва «Особлива» взята з назви папки. **[моє рішення]**
-- Застосунок можна додати на головний екран: маніфест та іконка, без офлайн-режиму.
+## Look
 
-## Дані
+- Colours: text `#171B3D`, secondary text `#585D7E`, lines `#E0E3F0`, empty nail `#EEF0F8`, primary `#3245BE`, nail fill `#B5C0F8`, today's background `#EFF1FE`, paper `#FFFFFF`, error `#B01D17`.
+- The Onest font (400–700) with Cyrillic, loaded through `next/font`.
+- The nail is the only decoration. The rest is calm: lines instead of cards, no gradients.
+- Touch targets from 44 px, WCAG AA contrast, visible focus, respect for `prefers-reduced-motion`.
+- Texts in Ukrainian, addressing the master informally. The name Osoblyva comes from the folder's name. **[my decision]**
+- The app can be added to the home screen: a manifest and an icon, no offline mode.
 
-Таблиці входу створює Better Auth. Своїх таблиць дві.
+## Data
 
-`appointment`: `id` (uuidv7), `user_id` (власник, видаляється разом із ним), `date` (дата), `time` (час без поясу), `client_name`, `phone`, `note`, `created_at`, `updated_at`. Індекс за власником, датою й часом.
+Better Auth creates the sign-in tables. We have two of our own.
 
-`audit_log`: журнал безпеки, якого вимагає шаблон. Хто, дія (вхід, невдалий вхід, заміна пароля командою, видалення акаунта), IP, час. Лише додавання, без пошти, імен і вмісту записів. Після видалення акаунта рядки лишаються до кінця строку: 90 днів, далі їх стирає щоденне завдання. **[моє рішення]**
+`appointment`: `id` (uuidv7), `user_id` (the owner of the appointment, which is deleted together with them), `date` (a date), `time` (a time without a time zone), `client_name`, `phone`, `note`, `created_at`, `updated_at`. An index on the user, date and time.
 
-- **Відхилення від шаблону:** час запису зберігаємо як `date` + `time`, а не `timestamptz`. «10:00» у записнику має лишатися 10:00 після переїзду чи переведення годинника. Записати це відхилення, як вимагає `USAGE.md` шаблону: у `docs/decisions/` і рядком у `.claude/rules/deviations.md`.
-- «Сьогодні» визначає годинник пристрою, а не сервера.
-- Відкритий тиждень і день тримаємо в адресі (`?week=2027-01-11`, `?day=2027-01-12`), щоб працювала кнопка «Назад». Без параметрів відкривається поточний тиждень; неправильне значення теж веде на поточний.
+`audit_log`: the security log the template requires. Who, the action (sign-in, failed sign-in, password replaced by the command, account deletion), the IP, the time. Append-only, without emails, names or the contents of appointments. After an account is deleted, its rows stay until the end of their term: 90 days, then a daily job erases them. **[my decision]**
 
-## Безпека й приватність
+- **Deviation from the template:** an appointment's time is stored as `date` + `time`, not `timestamptz`. "10:00" in the diary has to stay 10:00 after a move or a clock change. Record this deviation as the template's `USAGE.md` requires: in `docs/decisions/` and as a line in `.claude/rules/deviations.md`.
+- "Today" is set by the device's clock, not the server's.
+- The open week and day are kept in the address (`?week=2027-01-11`, `?day=2027-01-12`), so that the "Back" button works. Without parameters the current week opens; an invalid value leads to the current one too.
 
-- Записи містять чужі персональні дані: імена, телефони, іноді алергії. Їх не можна писати в логи чи моніторинг.
-- Кожне читання й кожна зміна перевіряє, що запис належить тому, хто увійшов. Це покрито тестами.
-- Обмеження кількості спроб входу й реєстрації зберігається в базі.
+## Security and privacy
 
-## Технології
+- Appointments hold other people's personal data: names, phone numbers, sometimes allergies. They must not be written to logs or monitoring.
+- Every read and every change checks that the appointment belongs to the person who is signed in. Tests cover this.
+- The limit on sign-in and sign-up attempts is stored in the database.
 
-- Шаблон `peppernode/dev-standards`, стек `nextjs`, за його правилами: Next.js 16, Tailwind, shadcn/ui на Base UI, Drizzle, Better Auth, React Hook Form, Zod, next-safe-action.
-- База: Postgres 18. Локально й у тестах Docker, на сервері Neon в європейському регіоні. Розміщення на Vercel.
-- Команда `create` потребує порожньої папки. Перед нею треба винести `docs/`, а потім повернути.
-- Команда `create` сама робить один перший коміт у локальному репозиторії (автор: замовник, без згадок Claude). Замовник дав на нього згоду 2026-12-26.
-- Інших комітів і пушів без прямого прохання замовника не робимо.
+## Technologies
 
-## Межі першого етапу **[моє рішення]**
+- The `peppernode/dev-standards` template, the `nextjs` stack, by its rules: Next.js 16, Tailwind, shadcn/ui on Base UI, Drizzle, Better Auth, React Hook Form, Zod, next-safe-action.
+- Database: Postgres 18. Docker locally and in tests, Neon in a European region on the server. Hosting on Vercel.
+- The `create` command needs an empty folder. `docs/` has to be moved out before it and brought back afterwards.
+- The `create` command itself makes one first commit in the local repository (author: the owner, no mention of Claude). The owner agreed to it on 2026-12-26.
+- We make no other commits or pushes unless the owner directly asks.
 
-Перший етап закінчується застосунком, який працює на комп'ютері розробника й проходить тести. Запуск в інтернеті є окремим етапом із власним планом.
+## Where the first stage ends **[my decision]**
 
-## Готово, коли
+The first stage ends with an app that works on the developer's computer and passes the tests. The launch on the internet is a separate stage with its own plan.
 
-Ці сценарії проходять автоматичні тести на телефонному й комп'ютерному розмірі:
+## Done when
 
-1. Зареєструватися, увійти, вийти. Увійти з новим паролем після його заміни командою.
-2. Записати нову клієнтку, а потім ту саму через підказку імені.
-3. Відкрити день, побачити телефон і нотатку.
-4. Змінити запис і перенести його на інший тиждень.
-5. Видалити запис і повернути його.
-6. Інший майстер не бачить і не може змінити чужий запис.
+These flows pass automated tests at the phone and the computer size:
 
-## Другий етап: запуск для майстрів
+1. Sign up, sign in, sign out. Sign in with a new password after the command has replaced it.
+2. Write a new client down, then the same one through the name suggestion.
+3. Open a day and see the phone number and the note.
+4. Change an appointment and move it to another week.
+5. Delete an appointment and bring it back.
+6. Another master neither sees nor can change someone else's appointment.
 
-Частину робить замовник:
+## Second stage: the launch for masters
 
-- акаунти Vercel і Neon;
-- вирішити, чи потрібні вже листи: тоді ще Resend і власний домен;
-- сторінка про приватність, бо зберігаємо дані клієнтів;
-- резервні копії бази та Sentry без персональних даних;
-- вивантаження даних майстра на його прохання і строк їх зберігання, як у `production.md` шаблону.
+Part of it is up to the owner:
 
-## На розсуд виконавця
+- Vercel and Neon accounts;
+- deciding whether emails are needed by then: if so, also Resend and a domain of our own;
+- a privacy page, since we store clients' data;
+- database backups, and Sentry without personal data;
+- exporting a master's data at their request and how long it is kept, as in the template's `production.md`.
 
-Структура папок і компонентів у межах правил шаблону, спосіб завантаження підказок, анімації, точні відступи, вигляд сторінок входу й акаунта в стилі макета, порядок робіт.
+## Left to the implementer
+
+The structure of folders and components within the template's rules, how suggestions are loaded, animations, exact spacing, the look of the sign-in and account pages in the mockup's style, the order of work.

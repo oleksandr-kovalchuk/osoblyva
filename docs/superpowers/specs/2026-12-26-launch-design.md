@@ -1,65 +1,65 @@
-# «Особлива», етап 2: запуск в інтернеті
+# Osoblyva, stage 2: the launch on the internet
 
-Дата: 2026-12-26. Статус: затверджено замовником 2026-12-26.
+Date: 2026-12-26. Status: approved by the owner on 2026-12-26.
 
-Перший етап описано в [2026-12-26-diary-design.md](2026-12-26-diary-design.md). Позначка **[моє рішення]** означає пропозицію Claude, а не слова замовника.
+The first stage is described in [2026-12-26-diary-design.md](2026-12-26-diary-design.md). **[my decision]** marks a proposal by Claude, not the owner's words. Interface texts are quoted in Ukrainian, with a translation in brackets.
 
-## Навіщо
+## Why
 
-Застосунок готовий, але працює лише на комп'ютері розробника. Майстер має відкривати його на своєму телефоні за посиланням. Зараз це одна людина, згодом, можливо, 2–3.
+The app is ready, but it works only on the developer's computer. A master has to be able to open it on their phone by a link. Right now that is one person, later possibly 2–3.
 
-## Вирішив замовник
+## What the owner decided
 
-- Усе безплатно: Vercel Hobby і Neon Free.
-- Репозиторій `oleksandr-kovalchuk/osoblyva` публічний, пушимо прямо в `main`.
-- Реєстрація відкрита. Листів немає, забутий пароль замінює замовник командою.
-- Vercel налаштовує Claude через MCP.
-- Базу Neon створюємо кнопкою у Vercel, без окремого акаунта Neon.
-- Не робимо: власні копії бази, листи про збої, тестову копію застосунку, сторінку приватності.
+- Everything is free: Vercel Hobby and Neon Free.
+- The `oleksandr-kovalchuk/osoblyva` repository is public, we push straight to `main`.
+- Sign-up is open. There are no emails; the owner replaces a forgotten password with the command.
+- Claude sets Vercel up through MCP.
+- The Neon database is created with a button in Vercel, without a separate Neon account.
+- We don't do: our own database backups, emails about failures, a test copy of the app, a privacy page.
 
-## Як обирали
+## How we chose
 
-| Варіант                               | Ціна             | Чого бракує                                                             |
-| ------------------------------------- | ---------------- | ----------------------------------------------------------------------- |
-| **А. Усе безплатно**, вибір замовника | $0               | Базу можна повернути лише на 6 годин назад; Vercel може вимкнути проєкт |
-| Б. Vercel безплатно, Neon платно      | близько $1–3/міс | Та сама сіра зона у Vercel                                              |
-| В. Обидва платно                      | від $20/міс      | Дорого для однієї людини                                                |
+| Option                                     | Price            | What is missing                                                                   |
+| ------------------------------------------ | ---------------- | --------------------------------------------------------------------------------- |
+| **A. Everything free**, the owner's choice | $0               | The database can be restored only 6 hours back; Vercel may switch the project off |
+| B. Vercel free, Neon paid                  | about $1–3/month | The same grey area at Vercel                                                      |
+| C. Both paid                               | from $20/month   | Expensive for one person                                                          |
 
-Безплатний Vercel дозволено для «personal or non-commercial use». Чи підходить сюди робочий записник майстра, правила не пояснюють. Якщо застосунок стане платним, переходимо на В.
+Free Vercel is allowed for "personal or non-commercial use". The rules don't explain whether a master's work diary fits. If the app becomes paid, we move to C.
 
-## Що буде
+## What there will be
 
-- **Адреса:** `osoblyva-app.vercel.app`, бо `osoblyva.vercel.app` зайнята. **[моє рішення]**
-- **Застосунок і база** у Франкфурті, Postgres 18. База прив'язана до акаунта Vercel: видалення інтеграції Neon у Vercel стирає її разом із записами. Перенести її в окремий акаунт Neon можна лише копіюванням даних.
-- **Перше відкриття після перерви** трохи довше: безплатна база засинає після 5 хвилин тиші.
-- **Оновлення:** збираємо лише `main`. Нова версія потрапляє на сайт після того, як пройшли перевірки на GitHub. Кожна міграція сумісна з попереднім кодом, тому попередню версію можна повернути за кілька хвилин. **[моє рішення]**
-- **Щоденне завдання** стирає рядки журналу безпеки, старші за 90 днів, і завершені сеанси. Воно приймає лише запити із секретом.
-- **IP відвідувача** для лічильника спроб входу беремо із заголовка, який ставить Vercel.
-- **Заміна пароля у справжній базі:** та сама команда з явною вказівкою. Вона каже, що це справжня база, і питає підтвердження. Без вказівки працює з локальною.
-- **Секрети** нові, лише у Vercel. У файли проєкту їх не записуємо.
+- **Address:** `osoblyva-app.vercel.app`, since `osoblyva.vercel.app` is taken. **[my decision]**
+- **The app and the database** are in Frankfurt, Postgres 18. The database is tied to the Vercel account: removing the Neon integration in Vercel erases it together with the appointments. It can be moved to a separate Neon account only by copying the data.
+- **The first opening after a break** takes a little longer: the free database falls asleep after 5 minutes of silence.
+- **Updates:** we build only `main`. A new version reaches the site after the checks on GitHub have passed. Every migration is compatible with the previous code, so the previous version can be brought back in a few minutes. **[my decision]**
+- **A daily job** erases security log rows older than 90 days and sessions that have ended. It accepts only requests with the secret.
+- **The visitor's IP** for the counter of sign-in attempts comes from the header Vercel sets.
+- **Replacing a password in the real database:** the same command with an explicit flag. It says that this is the real database and asks for a confirmation. Without the flag it works with the local one.
+- **Secrets** are new and only in Vercel. We don't write them to the project's files.
 
-## Дрібні виправлення з першого етапу **[моє рішення]**
+## Small fixes from the first stage **[my decision]**
 
-- Ліміт реєстрацій пише «Зачекай хвилину», хоча діє годину.
-- Після «Сьогодні» губиться фокус клавіатури.
-- «Назад» може відкрити старий день після перенесення запису.
-- Приховані кнопки для читачів екрана англійською.
+- The sign-up limit says "Зачекай хвилину" (Wait a minute), although it lasts an hour.
+- Keyboard focus is lost after "Сьогодні" (Today).
+- "Back" can open the old day after an appointment has been moved.
+- The hidden buttons for screen readers are in English.
 
-## Відхилення від шаблону
+## Deviations from the template
 
-Записати в `.claude/rules/deviations.md`: пуш прямо в `main`; немає тестового середовища, Renovate, моніторингу, вивантаження даних командою та щоквартальної перевірки відновлення.
+Record in `.claude/rules/deviations.md`: pushing straight to `main`; no staging, Renovate, monitoring, data export command or quarterly restore check.
 
-## Порядок робіт
+## Order of work
 
-1. Код: налаштування для Vercel, підключення до бази, IP, щоденне завдання, заміна пароля у справжній базі, дрібні виправлення. Кожна зміна з тестом.
-2. Проєкт у Vercel: репозиторій, секрети, оновлення після перевірок. Замовник перезапускає VS Code.
-3. База Neon: створюємо її у Vercel, адреси Vercel підставляє сам.
-4. Перший запуск і перевірка на телефоні майстра.
+1. Code: the settings for Vercel, the database connection, the IP, the daily job, replacing a password in the real database, the small fixes. Each change with a test.
+2. The project in Vercel: the repository, the secrets, updates after the checks. The owner restarts VS Code.
+3. The Neon database: we create it in Vercel, which fills in the addresses itself.
+4. The first launch and a check on the master's phone.
 
-## Готово, коли
+## Done when
 
-1. На телефоні майстра за справжньою адресою можна зареєструватися, увійти, записати клієнтку й подзвонити їй. Застосунок додано на головний екран, клавіатура не закриває кнопку «Записати».
-2. Версія, яка не пройшла перевірок, не потрапляє на сайт.
-3. Щоденне завдання спрацювало.
-4. Пароль у справжній базі замінено командою.
-5. Без входу й із чужого акаунта записи не видно.
+1. On the master's phone, at the real address, it's possible to sign up, sign in, write a client down and call them. The app is added to the home screen, and the keyboard doesn't cover the "Записати" (Write down) button.
+2. A version that hasn't passed the checks doesn't reach the site.
+3. The daily job has run.
+4. A password in the real database has been replaced by the command.
+5. Appointments can't be seen without a sign-in or from someone else's account.
