@@ -5,6 +5,7 @@ import { Suspense, use } from "react";
 
 import { startOfWeek, type IsoDate } from "@/features/diary/lib/calendar";
 import type { DiaryData } from "@/features/diary/lib/diary-data";
+import { DaySheet } from "@/features/diary/ui/day-sheet";
 import { FormPanel } from "@/features/diary/ui/form-panel";
 import { OfflineBanner } from "@/features/diary/ui/offline-banner";
 import { useDiaryLocation } from "@/features/diary/ui/use-diary-location";
@@ -38,6 +39,15 @@ function LoadedDiary({ dataPromise, ...props }: DiaryProps & { dataPromise: Prom
   return (
     <>
       <Week {...props} data={data} />
+      <DaySheet
+        // The form takes the sheet's place and gives it back
+        date={location.form ? null : location.day}
+        data={data}
+        onChangeDay={location.openDay}
+        onEdit={location.openEdit}
+        onAdd={location.openNew}
+        onClose={location.close}
+      />
       <FormPanel
         form={location.form}
         data={data}

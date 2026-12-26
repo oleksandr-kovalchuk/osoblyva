@@ -17,3 +17,17 @@ export async function returnToApp(page: Page) {
 export function getPanel(page: Page) {
   return page.getByRole("dialog").and(page.locator('[data-slot="dialog-content"]'));
 }
+
+type Point = { x: number; y: number };
+
+export async function swipe(page: Page, from: Point, to: Point) {
+  const client = await page.context().newCDPSession(page);
+  const steps = [
+    { type: "touchStart", touchPoints: [from] },
+    { type: "touchMove", touchPoints: [to] },
+    { type: "touchEnd", touchPoints: [] },
+  ] as const;
+  for (const { type, touchPoints } of steps) {
+    await client.send("Input.dispatchTouchEvent", { type, touchPoints: [...touchPoints] });
+  }
+}

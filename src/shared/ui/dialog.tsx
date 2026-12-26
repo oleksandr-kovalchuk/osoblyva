@@ -45,7 +45,7 @@ function DialogContent({ className, children, ...props }: DialogPrimitive.Popup.
   );
 }
 
-function DialogClose({ ...props }: DialogPrimitive.Close.Props) {
+function DialogClose({ children = <XIcon aria-hidden />, ...props }: DialogPrimitive.Close.Props) {
   return (
     <DialogPrimitive.Close
       data-slot="dialog-close"
@@ -53,7 +53,7 @@ function DialogClose({ ...props }: DialogPrimitive.Close.Props) {
       render={<Button variant="ghost" size="icon" />}
       {...props}
     >
-      <XIcon aria-hidden />
+      {children}
     </DialogPrimitive.Close>
   );
 }

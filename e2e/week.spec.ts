@@ -1,26 +1,12 @@
-import { expect, type Page } from "@playwright/test";
+import { expect } from "@playwright/test";
 
-import { getDay, getWeekTitle, returnToApp } from "./diary-locators";
+import { getDay, getWeekTitle, returnToApp, swipe } from "./diary-locators";
 import { seedAppointment, test } from "./fixtures";
 import { expectNoAccessibilityViolations } from "./page-checks";
 
 test.skip(({ isMobile }) => !isMobile, "The desktop layout has scenarios of its own");
 
 const WEEK = "/?week=2027-01-11";
-
-async function swipe(page: Page, fromX: number, toX: number) {
-  const client = await page.context().newCDPSession(page);
-  const y = 300;
-  await client.send("Input.dispatchTouchEvent", {
-    type: "touchStart",
-    touchPoints: [{ x: fromX, y }],
-  });
-  await client.send("Input.dispatchTouchEvent", {
-    type: "touchMove",
-    touchPoints: [{ x: toX, y }],
-  });
-  await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-}
 
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime("2027-01-12T10:00:00+02:00");
@@ -56,12 +42,12 @@ test("arrows, swipe and «Сьогодні» change the week", async ({ page, ma
   await page.getByRole("button", { name: "Наступний тиждень" }).click();
   await expect(getWeekTitle(page, "18–24 січня")).toBeVisible();
   await expect(page).toHaveURL("/?week=2027-01-18");
-  await swipe(page, 300, 100);
+  await swipe(page, { x: 300, y: 300 }, { x: 100, y: 300 });
   await expect(getWeekTitle(page, "25–31 січня")).toBeVisible();
-  await swipe(page, 300, 100);
+  await swipe(page, { x: 300, y: 300 }, { x: 100, y: 300 });
   await expect(getWeekTitle(page, "1–7 лютого")).toBeVisible();
   await expect(getDay(page, "Вівторок, 2 лютого")).toContainText("Аня");
-  await swipe(page, 100, 300);
+  await swipe(page, { x: 100, y: 300 }, { x: 300, y: 300 });
   await expect(getWeekTitle(page, "25–31 січня")).toBeVisible();
 
   await page.getByRole("button", { name: "Сьогодні" }).click();

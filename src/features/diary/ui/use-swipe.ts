@@ -3,12 +3,16 @@
 import { useRef, type TouchEvent } from "react";
 
 const MIN_DISTANCE_PX = 60;
-/** Mostly sideways, so scrolling the page doesn't turn it. */
-const MIN_SIDEWAYS_RATIO = 1.5;
+/** Mostly along one axis, so scrolling the page doesn't turn it. */
+const MIN_AXIS_RATIO = 1.5;
 
-type SwipeHandlers = { onSwipeLeft: () => void; onSwipeRight: () => void };
+type SwipeHandlers = Partial<Record<"onSwipeLeft" | "onSwipeRight" | "onSwipeDown", () => void>>;
 
-export function useSwipe({ onSwipeLeft, onSwipeRight }: SwipeHandlers) {
+function isAlong(distance: number, otherAxis: number): boolean {
+  return distance >= MIN_DISTANCE_PX && distance >= Math.abs(otherAxis) * MIN_AXIS_RATIO;
+}
+
+export function useSwipe({ onSwipeLeft, onSwipeRight, onSwipeDown }: SwipeHandlers) {
   const start = useRef<{ x: number; y: number } | null>(null);
 
   function handleTouchStart({ touches }: TouchEvent) {
@@ -23,9 +27,9 @@ export function useSwipe({ onSwipeLeft, onSwipeRight }: SwipeHandlers) {
     const x = touch.clientX - start.current.x;
     const y = touch.clientY - start.current.y;
     start.current = null;
-    if (Math.abs(x) < MIN_DISTANCE_PX || Math.abs(x) < Math.abs(y) * MIN_SIDEWAYS_RATIO) return;
-    if (x < 0) onSwipeLeft();
-    else onSwipeRight();
+    if (isAlong(-x, y)) onSwipeLeft?.();
+    else if (isAlong(x, y)) onSwipeRight?.();
+    else if (isAlong(y, x)) onSwipeDown?.();
   }
 
   return { onTouchStart: handleTouchStart, onTouchEnd: handleTouchEnd };

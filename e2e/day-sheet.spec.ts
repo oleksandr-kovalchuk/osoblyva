@@ -1,0 +1,168 @@
+import { expect, type Page } from "@playwright/test";
+
+import { getDay, getPanel, swipe } from "./diary-locators";
+import { seedAppointment, test } from "./fixtures";
+import { expectNoAccessibilityViolations } from "./page-checks";
+
+test.skip(({ isMobile }) => !isMobile, "On a computer a day's details are in its cell");
+
+const WEEK = "/?week=2027-01-11";
+const OLIA = {
+  date: "2027-01-12",
+  time: "09:00",
+  clientName: "Оля Бондар",
+  phone: "067 000-12-34",
+  note: "манікюр, гель. Алергія на акрил, взяти базу без кислоти",
+};
+const SVITLANA = { date: "2027-01-12", time: "11:00", clientName: "Світлана" };
+
+function getTitle(page: Page, title: string) {
+  return getPanel(page).getByRole("heading", { name: title, exact: true });
+}
+
+function getRow(page: Page, client: string) {
+  return getPanel(page).getByRole("listitem").filter({ hasText: client });
+}
+
+async function openTuesday(page: Page) {
+  await page.goto(WEEK);
+  await getDay(page, "Вівторок, 12 січня").click();
+  await expect(getTitle(page, "Вівторок, 12 січня")).toBeVisible();
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime("2027-01-12T10:00:00+02:00");
+});
+
+test("shows the full note, the phone and a call link", async ({ page, master }) => {
+  await seedAppointment(master.userId, OLIA);
+  await seedAppointment(master.userId, SVITLANA);
+
+  await openTuesday(page);
+
+  const olia = getRow(page, "Оля Бондар");
+  await expect(olia).toContainText("09:00");
+  await expect(olia).toContainText(OLIA.note);
+  await expect(olia).toContainText("067 000-12-34");
+  await expect(olia.getByRole("link", { name: "Подзвонити: Оля Бондар" })).toHaveAttribute(
+    "href",
+    "tel:0670001234",
+  );
+  await expect(getRow(page, "Світлана").getByRole("link")).toHaveCount(0);
+  await expectNoAccessibilityViolations(page);
+});
+
+test("a free day opens the form instead of the sheet", async ({ page, master: _master }) => {
+  await page.goto(WEEK);
+  await getDay(page, "Четвер, 14 січня, вільний день").click();
+  await expect(getTitle(page, "Четвер, 14 січня")).toBeVisible();
+  await expect(getPanel(page).getByLabel("Час")).toBeVisible();
+  await expect(page).toHaveURL(`${WEEK}&new=2027-01-14`);
+});
+
+test("arrows move to the next day and across the week", async ({ page, master }) => {
+  await seedAppointment(master.userId, { ...SVITLANA, date: "2027-01-17" });
+  await seedAppointment(master.userId, { ...OLIA, date: "2027-01-18" });
+  await page.goto(WEEK);
+  await getDay(page, "Неділя, 17 січня").click();
+  await expect(getRow(page, "Світлана")).toBeVisible();
+
+  await getPanel(page).getByRole("button", { name: "Наступний день" }).click();
+  await expect(getTitle(page, "Понеділок, 18 січня")).toBeVisible();
+  await expect(getRow(page, "Оля Бондар")).toBeVisible();
+  // The sheet hides the week from screen readers, not from the eyes
+  await expect(page.locator("h1:visible")).toHaveText("18–24 січня");
+
+  await getPanel(page).getByRole("button", { name: "Попередній день" }).click();
+  await getPanel(page).getByRole("button", { name: "Попередній день" }).click();
+  await expect(getTitle(page, "Субота, 16 січня")).toBeVisible();
+  await expect(getPanel(page).getByText("Вільний день")).toBeVisible();
+  await expect(page.locator("h1:visible")).toHaveText("11–17 січня");
+
+  await page.goBack();
+  await expect(getPanel(page)).toBeHidden();
+  await expect(page).toHaveURL(WEEK);
+});
+
+test("returns to the sheet after saving or closing the form", async ({ page, master }) => {
+  await seedAppointment(master.userId, OLIA);
+  await openTuesday(page);
+
+  await getPanel(page)
+    .getByRole("button", { name: /Оля Бондар/ })
+    .click();
+  await expect(getPanel(page).getByLabel("Ім'я")).toHaveValue("Оля Бондар");
+  await getPanel(page).getByRole("button", { name: "Закрити" }).click();
+  await expect(getRow(page, "Оля Бондар")).toBeVisible();
+
+  await getPanel(page).getByRole("button", { name: "Записати на 12 січня" }).click();
+  await getPanel(page).getByLabel("Час").fill("15");
+  await getPanel(page).getByLabel("Ім'я").fill("Настя");
+  await getPanel(page).getByRole("button", { name: "Записати" }).click();
+  await expect(getRow(page, "Настя")).toContainText("15:00");
+  await expect(getRow(page, "Оля Бондар")).toBeVisible();
+
+  await getPanel(page).getByRole("button", { name: /Настя/ }).click();
+  await getPanel(page).getByRole("button", { name: "Середа, 13 січня" }).click();
+  await getPanel(page).getByRole("button", { name: "Зберегти" }).click();
+  await expect(getTitle(page, "Середа, 13 січня")).toBeVisible();
+  await expect(getRow(page, "Настя")).toBeVisible();
+});
+
+test("restores a deleted appointment without leaving the sheet", async ({ page, master }) => {
+  await seedAppointment(master.userId, OLIA);
+  await openTuesday(page);
+
+  await getPanel(page)
+    .getByRole("button", { name: /Оля Бондар/ })
+    .click();
+  await getPanel(page).getByRole("button", { name: "Видалити запис" }).click();
+  await expect(getPanel(page).getByText("Вільний день")).toBeVisible();
+  await page.getByRole("button", { name: "Повернути" }).click();
+
+  await expect(getRow(page, "Оля Бондар")).toBeVisible();
+  await expect(getTitle(page, "Вівторок, 12 січня")).toBeVisible();
+});
+
+const WAYS_TO_CLOSE: Record<string, (page: Page) => Promise<unknown>> = {
+  "the handle": (page) => getPanel(page).getByRole("button", { name: "Закрити день" }).click(),
+  "a swipe down": async (page) => {
+    const title = await getTitle(page, "Вівторок, 12 січня").boundingBox();
+    if (!title) throw new Error("The sheet has no title");
+    await swipe(page, { x: 100, y: title.y }, { x: 105, y: title.y + 120 });
+  },
+  "a tap outside": (page) => page.touchscreen.tap(180, 60),
+  Escape: (page) => page.keyboard.press("Escape"),
+  Back: (page) => page.goBack(),
+};
+
+for (const [way, close] of Object.entries(WAYS_TO_CLOSE)) {
+  test(`closes by ${way}`, async ({ page, master }) => {
+    await seedAppointment(master.userId, OLIA);
+    await openTuesday(page);
+
+    await close(page);
+
+    await expect(getPanel(page)).toBeHidden();
+    await expect(page).toHaveURL(WEEK);
+  });
+}
+
+test("keeps line breaks and wraps a 1000-character note", async ({ page, master }) => {
+  await seedAppointment(master.userId, { ...OLIA, note: `перший\nдругий\n${"а".repeat(980)}` });
+  await seedAppointment(master.userId, SVITLANA);
+  await openTuesday(page);
+
+  const note = getPanel(page).getByText("перший");
+  await expect(note).toHaveCSS("white-space-collapse", "preserve-breaks");
+  const isWiderThanSheet = await getPanel(page).evaluate((panel) =>
+    [...panel.querySelectorAll("*")].some((element) => element.scrollWidth > panel.clientWidth),
+  );
+  expect(isWiderThanSheet).toBe(false);
+  await expect(getPanel(page).getByRole("button", { name: "Записати на" })).toBeInViewport({
+    ratio: 1,
+  });
+  await getRow(page, "Світлана").scrollIntoViewIfNeeded();
+  // Its text, since the row itself can end a fraction of a pixel outside
+  await expect(getRow(page, "Світлана").getByText("11:00")).toBeInViewport({ ratio: 1 });
+});
