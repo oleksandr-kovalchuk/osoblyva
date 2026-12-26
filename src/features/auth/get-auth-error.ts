@@ -1,12 +1,19 @@
 type AuthResponse = { error: { status: number; code?: string | undefined } | null };
 type RequestOptions = { onError: (context: { response: Response }) => void };
 
+/** "root" is the whole form. */
+type AuthError = { field: "root" | "password"; message: string };
+
 const MINUTE_SECONDS = 60;
 
-const ERROR_TEXTS: Record<string, string> = {
-  INVALID_EMAIL_OR_PASSWORD: "Пошта або пароль не підходять",
-  INVALID_PASSWORD: "Пароль не підходить",
+const KNOWN_ERRORS: Partial<Record<string, AuthError>> = {
+  INVALID_EMAIL_OR_PASSWORD: { field: "root", message: "Пошта або пароль не підходять" },
+  INVALID_PASSWORD: { field: "password", message: "Пароль не підходить" },
 };
+
+function toFormError(message: string): AuthError {
+  return { field: "root", message };
+}
 
 function describeLimit(retryAfterSeconds: number): string {
   if (retryAfterSeconds <= MINUTE_SECONDS) return "Забагато спроб. Зачекай хвилину";
@@ -15,7 +22,7 @@ function describeLimit(retryAfterSeconds: number): string {
 
 export async function getAuthError(
   send: (options: RequestOptions) => Promise<AuthResponse>,
-): Promise<string | null> {
+): Promise<AuthError | null> {
   let retryAfterSeconds = 0;
   try {
     const { error } = await send({
@@ -24,10 +31,10 @@ export async function getAuthError(
       },
     });
     if (!error) return null;
-    if (error.status === 429) return describeLimit(retryAfterSeconds);
-    return ERROR_TEXTS[error.code ?? ""] ?? "Щось пішло не так. Спробуй ще раз";
+    if (error.status === 429) return toFormError(describeLimit(retryAfterSeconds));
+    return KNOWN_ERRORS[error.code ?? ""] ?? toFormError("Щось пішло не так. Спробуй ще раз");
   } catch {
     // Only a failed request throws
-    return "Немає зв'язку. Перевір інтернет і спробуй ще раз";
+    return toFormError("Немає зв'язку. Перевір інтернет і спробуй ще раз");
   }
 }

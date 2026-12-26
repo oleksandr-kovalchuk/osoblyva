@@ -14,8 +14,8 @@ export function SignOutButton() {
 
   function handleClick() {
     startTransition(async () => {
-      const message = await getAuthError((options) => authClient.signOut({}, options));
-      if (message) setError(message);
+      const failure = await getAuthError((options) => authClient.signOut({}, options));
+      if (failure) setError(failure.message);
       else window.location.assign("/sign-in");
     });
   }

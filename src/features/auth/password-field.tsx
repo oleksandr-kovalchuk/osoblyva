@@ -46,7 +46,7 @@ export function PasswordField({ hint, error, ...inputProps }: PasswordFieldProps
       {error ? (
         <FieldError id={descriptionId}>{error}</FieldError>
       ) : (
-        hint && <FieldDescription id={descriptionId}>{hint}</FieldDescription>
+        !!hint && <FieldDescription id={descriptionId}>{hint}</FieldDescription>
       )}
     </Field>
   );

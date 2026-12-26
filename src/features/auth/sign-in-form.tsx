@@ -24,8 +24,8 @@ export function SignInForm() {
   });
 
   const handleValidSubmit = handleSubmit(async (values) => {
-    const message = await getAuthError((options) => authClient.signIn.email(values, options));
-    if (message) setError("root", { message });
+    const error = await getAuthError((options) => authClient.signIn.email(values, options));
+    if (error) setError(error.field, { message: error.message });
     else window.location.assign("/");
   });
 

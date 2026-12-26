@@ -28,8 +28,8 @@ function DeleteAccountForm() {
   } = useForm({ resolver: zodResolver(deleteAccountSchema), defaultValues: { password: "" } });
 
   const handleValidSubmit = handleSubmit(async ({ password }) => {
-    const message = await getAuthError((options) => authClient.deleteUser({ password }, options));
-    if (message) setError("root", { message });
+    const error = await getAuthError((options) => authClient.deleteUser({ password }, options));
+    if (error) setError(error.field, { message: error.message });
     else window.location.assign("/sign-in");
   });
 

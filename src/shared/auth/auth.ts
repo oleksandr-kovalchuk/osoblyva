@@ -1,6 +1,7 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware, getIP } from "better-auth/api";
+import { z } from "zod";
 
 import { env } from "@/env";
 import { recordAuditEvent } from "@/shared/audit/audit-log";
@@ -14,6 +15,8 @@ const MINUTE = 60;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 const SESSION_DAYS = 90;
+
+const confirmationSchema = z.object({ password: z.string().min(1) });
 
 // Not "server-only": the CLI and the scripts load it outside Next
 export const auth = betterAuth({
@@ -60,9 +63,10 @@ export const auth = betterAuth({
   hooks: {
     before: createAuthMiddleware(async (context) => {
       if (context.path !== "/delete-user") return;
-      const body = context.body as { password?: unknown } | undefined;
       // Otherwise Better Auth accepts a fresh session
-      if (!body?.password) throw new APIError("BAD_REQUEST", { code: "PASSWORD_REQUIRED" });
+      if (!confirmationSchema.safeParse(context.body).success) {
+        throw new APIError("BAD_REQUEST", { code: "PASSWORD_REQUIRED" });
+      }
     }),
     after: createAuthMiddleware(async (context) => {
       if (context.path !== "/sign-in/email") return;

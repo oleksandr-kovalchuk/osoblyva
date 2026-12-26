@@ -28,11 +28,11 @@ export function SignUpForm() {
 
   const handleValidSubmit = handleSubmit(async ({ email, password }) => {
     // Better Auth requires a name
-    const message = await getAuthError((options) =>
+    const error = await getAuthError((options) =>
       authClient.signUp.email({ email, password, name: email }, options),
     );
-    if (message) setError("root", { message });
-    else router.push("/sign-in?registered=1");
+    if (error) setError(error.field, { message: error.message });
+    else router.push("/sign-in?registered=true");
   });
 
   return (

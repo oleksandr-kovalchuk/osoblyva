@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { createLoader, parseAsBoolean } from "nuqs/server";
 import { Suspense } from "react";
 
 import { SignInForm } from "@/features/auth/sign-in-form";
@@ -6,10 +7,12 @@ import { buttonVariants } from "@/shared/ui/button";
 
 import { AuthLayout } from "./auth-layout";
 
-type SignInPageProps = { searchParams: Promise<{ registered?: string | string[] }> };
+type SignInPageProps = Pick<PageProps<"/sign-in">, "searchParams">;
+
+const loadSignInParams = createLoader({ registered: parseAsBoolean });
 
 async function RegisteredNotice({ searchParams }: SignInPageProps) {
-  const { registered } = await searchParams;
+  const { registered } = await loadSignInParams(searchParams);
   if (!registered) return null;
   return (
     <output className="rounded-lg bg-secondary px-4 py-3 font-medium text-primary">
