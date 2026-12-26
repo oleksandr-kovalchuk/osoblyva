@@ -9,6 +9,7 @@ import {
   monthOfWeek,
   startOfWeek,
   todayIn,
+  weekAndMonthRange,
   weekDays,
 } from "./calendar";
 
@@ -64,4 +65,10 @@ test("today is the date in the given time zone", () => {
 
   expect(todayIn("Europe/Kyiv", now)).toBe("2027-01-13");
   expect(todayIn("UTC", now)).toBe("2027-01-12");
+});
+
+test("the range of a week also covers its month", () => {
+  expect(weekAndMonthRange("2027-01-11")).toEqual({ from: "2027-01-01", to: "2027-01-31" });
+  expect(weekAndMonthRange("2026-12-28")).toEqual({ from: "2026-12-01", to: "2027-01-03" });
+  expect(weekAndMonthRange("2027-06-28")).toEqual({ from: "2027-06-28", to: "2027-07-31" });
 });

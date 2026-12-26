@@ -71,8 +71,22 @@
     @apply bg-background text-foreground;
   }
   html {
-    @apply font-sans;
+    /* The bottom button doesn't cover the focused element */
+    @apply scroll-pb-24 font-sans;
   }
+}
+
+/* A day as a painted nail: the more appointments, the higher the polish */
+@utility nail {
+  border-radius: 18px 18px 11px 11px / 23px 23px 10px 10px;
+  background: linear-gradient(
+    to top,
+    var(--nail-fill) var(--polish, 0%),
+    var(--nail-empty) var(--polish, 0%)
+  );
+}
+@utility nail-mini {
+  border-radius: 6px 6px 4px 4px / 9px 9px 4px 4px;
 }
 
 :root {

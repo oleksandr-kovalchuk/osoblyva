@@ -3,6 +3,7 @@ import { expect, test } from "vitest";
 import {
   formatCount,
   formatDayMonth,
+  formatDayNumber,
   formatDayTitle,
   formatMonth,
   formatWeekRange,
@@ -16,6 +17,7 @@ test("a week's range names its months", () => {
 
 test("days and months are in Ukrainian", () => {
   expect(formatDayTitle("2027-01-12")).toBe("Вівторок, 12 січня");
+  expect(formatDayNumber("2027-01-02")).toBe("2");
   expect(formatDayMonth("2027-01-12")).toBe("12 січня");
   expect(formatWeekday("2027-01-12")).toBe("вт");
   expect(formatMonth("2027-01")).toBe("Січень 2027");

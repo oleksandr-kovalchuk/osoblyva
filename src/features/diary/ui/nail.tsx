@@ -1,0 +1,34 @@
+import { cva, type VariantProps } from "class-variance-authority";
+import { cn } from "cn";
+import type { CSSProperties, ReactNode } from "react";
+
+/** How much of a nail is painted for 0, 1, 2, 3, 4 and 5 or more appointments. */
+const POLISH = ["0%", "30%", "48%", "64%", "80%", "100%"];
+
+const nailVariants = cva("nail", {
+  variants: {
+    size: {
+      mini: "nail-mini",
+      full: "grid h-11 w-9 place-items-center pt-1 text-[0.9375rem] font-semibold",
+    },
+    state: {
+      plain: "",
+      selected: "bg-primary bg-none text-primary-foreground",
+    },
+  },
+  defaultVariants: { size: "full", state: "plain" },
+});
+
+type NailProps = VariantProps<typeof nailVariants> & { count: number; children?: ReactNode };
+
+export function Nail({ count, size, state, children }: NailProps) {
+  const polish = POLISH[Math.min(count, POLISH.length - 1)];
+  return (
+    <span
+      className={cn(nailVariants({ size, state }))}
+      style={{ "--polish": polish } as CSSProperties}
+    >
+      {children}
+    </span>
+  );
+}

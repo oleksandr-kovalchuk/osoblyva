@@ -39,6 +39,8 @@ const nextConfig: NextConfig = {
   typedRoutes: true,
   experimental: {
     agentUpgrade: false,
+    // Without it, a request that fails while offline leaves the app for the browser's error page
+    useOffline: true,
   },
   turbopack: {
     rules: {

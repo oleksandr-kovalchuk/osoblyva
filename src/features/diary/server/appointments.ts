@@ -5,14 +5,13 @@ import { requireUserId } from "@/shared/auth/session";
 import { db } from "@/shared/db/db";
 import { appointment } from "@/shared/db/schema/appointment";
 
-import type { IsoDate } from "../lib/calendar";
+import type { DateRange, IsoDate } from "../lib/calendar";
 import type { KnownClient } from "../lib/match-clients";
 import type { AppointmentValues } from "../schema";
 
 const MAX_KNOWN_CLIENTS = 500;
 
 export type Appointment = AppointmentValues & { id: string };
-type DateRange = { from: IsoDate; to: IsoDate };
 
 const COLUMNS = {
   id: appointment.id,

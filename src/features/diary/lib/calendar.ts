@@ -2,10 +2,13 @@
 export type IsoDate = string;
 /** Such as "2027-01". */
 export type YearMonth = string;
+/** Both days included. */
+export type DateRange = { from: IsoDate; to: IsoDate };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const DAYS_IN_WEEK = 7;
 const THURSDAY_OFFSET = 3;
+const SUNDAY_OFFSET = 6;
 
 function toUtc(date: IsoDate): Date {
   return new Date(`${date}T00:00:00Z`);
@@ -56,6 +59,20 @@ export function addMonths(month: YearMonth, months: number): YearMonth {
   const date = toUtc(`${month}-01`);
   date.setUTCMonth(date.getUTCMonth() + months);
   return monthOf(toIsoDate(date));
+}
+
+function monthRange(month: YearMonth): DateRange {
+  return { from: `${month}-01`, to: addDays(`${addMonths(month, 1)}-01`, -1) };
+}
+
+/** What the week's screen shows: the week itself and the month in its corner. */
+export function weekAndMonthRange(monday: IsoDate): DateRange {
+  const sunday = addDays(monday, SUNDAY_OFFSET);
+  const month = monthRange(monthOfWeek(monday));
+  return {
+    from: monday < month.from ? monday : month.from,
+    to: sunday > month.to ? sunday : month.to,
+  };
 }
 
 /** The days of a month for a grid of weeks, with nulls before the first one. */

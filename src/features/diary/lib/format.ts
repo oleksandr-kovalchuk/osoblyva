@@ -11,7 +11,6 @@ function createFormatter(options: Intl.DateTimeFormatOptions) {
 const formatLongWeekday = createFormatter({ weekday: "long" });
 const formatMonthName = createFormatter({ month: "long" });
 const formatYear = createFormatter({ year: "numeric" });
-const formatDay = createFormatter({ day: "numeric" });
 
 const pluralRules = new Intl.PluralRules(LOCALE);
 const COUNT_WORDS: Partial<Record<Intl.LDMLPluralRule, string>> = { one: "запис", few: "записи" };
@@ -19,6 +18,9 @@ const COUNT_WORDS: Partial<Record<Intl.LDMLPluralRule, string>> = { one: "зап
 function capitalize(text: string): string {
   return text.charAt(0).toLocaleUpperCase(LOCALE) + text.slice(1);
 }
+
+/** "12" */
+export const formatDayNumber = createFormatter({ day: "numeric" });
 
 /** "12 січня" */
 export const formatDayMonth = createFormatter({ day: "numeric", month: "long" });
@@ -30,7 +32,7 @@ export const formatWeekday = createFormatter({ weekday: "short" });
 export function formatWeekRange(monday: IsoDate): string {
   const sunday = addDays(monday, SUNDAY_OFFSET);
   return monthOf(monday) === monthOf(sunday)
-    ? `${formatDay(monday)}–${formatDayMonth(sunday)}`
+    ? `${formatDayNumber(monday)}–${formatDayMonth(sunday)}`
     : `${formatDayMonth(monday)} – ${formatDayMonth(sunday)}`;
 }
 
