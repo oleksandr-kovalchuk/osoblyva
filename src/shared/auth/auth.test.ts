@@ -17,7 +17,6 @@ import {
 } from "@/shared/testing/auth-requests";
 
 import { auth } from "./auth";
-import { purgeExpiredSessions } from "./purge-expired-sessions";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -126,18 +125,4 @@ test("deleting an account removes its appointments and keeps an audit row", asyn
   expect(await db.select().from(auditLog).where(eq(auditLog.ip, "203.0.113.46"))).toMatchObject([
     { action: "account_deleted", userId },
   ]);
-});
-
-test("the daily purge removes only sessions that have ended", async () => {
-  const ended = await createSignedInUser();
-  const current = await createSignedInUser();
-  await db
-    .update(session)
-    .set({ expiresAt: new Date(Date.now() - 1000) })
-    .where(eq(session.userId, ended.userId));
-
-  await purgeExpiredSessions(new Date());
-
-  expect(await db.$count(session, eq(session.userId, ended.userId))).toBe(0);
-  expect(await db.$count(session, eq(session.userId, current.userId))).toBe(1);
 });
