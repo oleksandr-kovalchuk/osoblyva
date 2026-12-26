@@ -91,6 +91,26 @@ test("deletes the account after asking for the password", async ({ page, master 
   expect(await db.$count(appointment, eq(appointment.userId, master.userId))).toBe(0);
 });
 
+for (const { path, button } of [
+  { path: "/sign-in", button: "Увійти" },
+  { path: "/sign-up", button: "Зареєструватися" },
+]) {
+  test(`${path} sent before the page's code loads keeps the password out of the address`, async ({
+    page,
+  }) => {
+    // A slow phone: the form is on the screen, its code isn't there yet
+    await page.route("**/_next/static/**/*.js", (route) => route.abort());
+    await page.goto(path);
+
+    await fillCredentials(page, "olia@example.com", PASSWORD);
+    const sent = page.waitForRequest((request) => request.isNavigationRequest());
+    await page.getByRole("button", { name: button }).click();
+
+    expect((await sent).url()).not.toContain(PASSWORD);
+    await expect(page.getByRole("button", { name: button })).toBeVisible();
+  });
+}
+
 test("an expired session cookie does not cause a redirect loop", async ({ page, master }) => {
   await db.delete(session).where(eq(session.userId, master.userId));
 

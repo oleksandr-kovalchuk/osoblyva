@@ -36,7 +36,8 @@ export function SignUpForm() {
   });
 
   return (
-    <form noValidate onSubmit={handleValidSubmit} className="flex flex-col gap-5">
+    // "post": sent before the page's code loads, the form must not put the password in the address
+    <form method="post" noValidate onSubmit={handleValidSubmit} className="flex flex-col gap-5">
       <EmailField {...register("email")} error={errors.email?.message} />
       <PasswordField
         {...register("password")}
