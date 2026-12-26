@@ -16,6 +16,7 @@ import { WeekGrid } from "@/features/diary/ui/week-grid";
 import { WeekHeader } from "@/features/diary/ui/week-header";
 import { useKeepSignedIn } from "@/shared/auth/use-keep-signed-in";
 import { Button } from "@/shared/ui/button";
+import { PageMain } from "@/shared/ui/page-main";
 import { SkipLink } from "@/shared/ui/skip-link";
 
 type DiaryProps = { today: IsoDate; location: ReturnType<typeof useDiaryLocation> };
@@ -96,7 +97,7 @@ export function DiaryScreen({ serverToday, loaded, dataPromise }: DiaryScreenPro
       <SkipLink mainId="week" />
       <WeekHeader monday={monday} today={today} onGoToWeek={goToWeek} onAdd={handleAdd} />
       <OfflineBanner />
-      <main id="week" tabIndex={-1} className="flex flex-1 flex-col outline-none lg:min-h-0">
+      <PageMain id="week" className="flex flex-1 flex-col lg:min-h-0">
         <Suspense fallback={<Week today={today} location={location} data={null} />}>
           <LoadedDiary today={today} location={location} dataPromise={dataPromise} />
         </Suspense>
@@ -106,7 +107,7 @@ export function DiaryScreen({ serverToday, loaded, dataPromise }: DiaryScreenPro
             Записати
           </Button>
         </div>
-      </main>
+      </PageMain>
     </div>
   );
 }

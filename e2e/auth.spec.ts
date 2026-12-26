@@ -81,7 +81,9 @@ test("deletes the account after asking for the password", async ({ page, master 
 
   await dialog.getByLabel("Пароль", { exact: true }).fill("wrong-password");
   await dialog.getByRole("button", { name: "Видалити назавжди" }).click();
-  await expect(dialog.getByText("Пароль не підходить")).toBeVisible();
+  await expect(dialog.getByLabel("Пароль", { exact: true })).toHaveAccessibleDescription(
+    "Пароль не підходить",
+  );
   expect(await db.$count(user, eq(user.id, master.userId))).toBe(1);
 
   await dialog.getByLabel("Пароль", { exact: true }).fill(master.password);
@@ -89,6 +91,29 @@ test("deletes the account after asking for the password", async ({ page, master 
   await expect(page).toHaveURL("/sign-in");
   expect(await db.$count(user, eq(user.id, master.userId))).toBe(0);
   expect(await db.$count(appointment, eq(appointment.userId, master.userId))).toBe(0);
+});
+
+test("a move to another page takes the keyboard focus to its content", async ({
+  page,
+  master: _master,
+}) => {
+  const content = page.getByRole("main");
+  await page.goto("/");
+  await expect(content).toBeVisible();
+  // The first page keeps its start, so Tab reaches the skip link
+  await expect(content).not.toBeFocused();
+
+  await page.getByRole("link", { name: "Акаунт" }).click();
+  await expect(page).toHaveURL("/account");
+  await expect(content).toBeFocused();
+
+  await page.getByRole("link", { name: "До записів" }).click();
+  await expect(page).toHaveURL("/");
+  await expect(content).toBeFocused();
+
+  await page.goBack();
+  await expect(page).toHaveURL("/account");
+  await expect(content).toBeFocused();
 });
 
 for (const { path, button } of [

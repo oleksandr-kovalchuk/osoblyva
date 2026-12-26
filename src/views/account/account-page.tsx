@@ -6,6 +6,7 @@ import { DeleteAccountDialog } from "@/features/auth/delete-account-dialog";
 import { SignOutButton } from "@/features/auth/sign-out-button";
 import { requirePageUser } from "@/shared/auth/session";
 import { buttonVariants } from "@/shared/ui/button";
+import { PageMain } from "@/shared/ui/page-main";
 import { SkipLink } from "@/shared/ui/skip-link";
 
 async function AccountEmail() {
@@ -27,10 +28,9 @@ export function AccountPage() {
           До записів
         </Link>
       </header>
-      <main
+      <PageMain
         id="account"
-        tabIndex={-1}
-        className="mx-auto flex w-full max-w-sm flex-1 flex-col gap-8 px-5 pt-4 pb-10 outline-none"
+        className="mx-auto flex w-full max-w-sm flex-1 flex-col gap-8 px-5 pt-4 pb-10"
       >
         <div className="flex flex-col gap-1">
           <h1 className="text-3xl font-bold tracking-tight">Акаунт</h1>
@@ -44,7 +44,7 @@ export function AccountPage() {
           <SignOutButton />
           <DeleteAccountDialog />
         </div>
-      </main>
+      </PageMain>
     </>
   );
 }
