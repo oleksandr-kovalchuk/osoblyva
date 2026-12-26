@@ -16,6 +16,15 @@ const nailVariants = cva("nail", {
       selected: "bg-primary bg-none text-primary-foreground",
     },
   },
+  compoundVariants: [
+    {
+      size: "full",
+      state: "selected",
+      // The light on the polish
+      class:
+        "relative after:absolute after:start-2.25 after:top-1.5 after:h-2.25 after:w-0.75 after:rotate-24 after:rounded-full after:bg-primary-foreground/60",
+    },
+  ],
   defaultVariants: { size: "full", state: "plain" },
 });
 

@@ -3,7 +3,7 @@
 import { cn } from "cn";
 
 import { addDays, weekDays, type IsoDate, type YearMonth } from "../lib/calendar";
-import { countAppointments, readDay, type DiaryData } from "../lib/diary-data";
+import { readDay, type DiaryData } from "../lib/diary-data";
 import { DayCell } from "./day-cell";
 import { MonthTile } from "./month-tile";
 import { useSwipe } from "./use-swipe";
@@ -54,11 +54,7 @@ export function WeekGrid({
         </li>
       ))}
       <li className={CELL}>
-        <MonthTile
-          monday={monday}
-          counts={countAppointments(data?.appointments ?? [])}
-          onOpenMonth={onOpenMonth}
-        />
+        <MonthTile monday={monday} counts={data?.counts ?? {}} onOpenMonth={onOpenMonth} />
       </li>
     </ul>
   );

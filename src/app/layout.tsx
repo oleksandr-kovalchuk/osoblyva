@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Onest } from "next/font/google";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
+
+import { Toaster } from "@/shared/ui/toast";
+
 import "./globals.css";
 
 const onest = Onest({
@@ -26,7 +29,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="uk" className={`${onest.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
-        <NuqsAdapter>{children}</NuqsAdapter>
+        <Toaster>
+          <NuqsAdapter>{children}</NuqsAdapter>
+        </Toaster>
       </body>
     </html>
   );

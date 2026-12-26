@@ -7,6 +7,7 @@ import {
   isYearMonth,
   monthGrid,
   monthOfWeek,
+  monthRange,
   startOfWeek,
   todayIn,
   weekAndMonthRange,
@@ -65,6 +66,11 @@ test("today is the date in the given time zone", () => {
 
   expect(todayIn("Europe/Kyiv", now)).toBe("2027-01-13");
   expect(todayIn("UTC", now)).toBe("2027-01-12");
+});
+
+test("a range covers whole months", () => {
+  expect(monthRange("2028-02")).toEqual({ from: "2028-02-01", to: "2028-02-29" });
+  expect(monthRange("2026-12", "2027-02")).toEqual({ from: "2026-12-01", to: "2027-02-28" });
 });
 
 test("the range of a week also covers its month", () => {

@@ -1,23 +1,12 @@
 import { expect, type Page } from "@playwright/test";
 
+import { getDay, getWeekTitle, returnToApp } from "./diary-locators";
 import { seedAppointment, test } from "./fixtures";
 import { expectNoAccessibilityViolations } from "./page-checks";
 
 test.skip(({ isMobile }) => !isMobile, "The desktop layout has scenarios of its own");
 
 const WEEK = "/?week=2027-01-11";
-
-function day(page: Page, title: string) {
-  return page.getByRole("button", { name: new RegExp(`^${title}`) });
-}
-
-function weekTitle(page: Page, title: string) {
-  return page.getByRole("heading", { level: 1, name: title, exact: true });
-}
-
-async function returnToApp(page: Page) {
-  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
-}
 
 async function swipe(page: Page, fromX: number, toX: number) {
   const client = await page.context().newCDPSession(page);
@@ -51,8 +40,8 @@ test("shows the whole week with times and names", async ({ page, master }) => {
 
   await page.goto(WEEK);
 
-  await expect(weekTitle(page, "11–17 січня")).toBeVisible();
-  const tuesday = day(page, "Вівторок, 12 січня, 2 записи");
+  await expect(getWeekTitle(page, "11–17 січня")).toBeVisible();
+  const tuesday = getDay(page, "Вівторок, 12 січня, 2 записи");
   await expect(tuesday).toContainText(/09:00\s*Оля Бондар\s*11:00\s*Світлана/);
   await expect(page.getByRole("button", { name: /вільний день$/ })).toHaveCount(6);
   await expectNoAccessibilityViolations(page);
@@ -61,24 +50,24 @@ test("shows the whole week with times and names", async ({ page, master }) => {
 test("arrows, swipe and «Сьогодні» change the week", async ({ page, master }) => {
   await seedAppointment(master.userId, { date: "2027-02-02", time: "10:00", clientName: "Аня" });
   await page.goto("/");
-  await expect(weekTitle(page, "11–17 січня")).toBeVisible();
+  await expect(getWeekTitle(page, "11–17 січня")).toBeVisible();
   await expect(page.getByRole("button", { name: "Сьогодні" })).toBeHidden();
 
   await page.getByRole("button", { name: "Наступний тиждень" }).click();
-  await expect(weekTitle(page, "18–24 січня")).toBeVisible();
+  await expect(getWeekTitle(page, "18–24 січня")).toBeVisible();
   await expect(page).toHaveURL("/?week=2027-01-18");
   await swipe(page, 300, 100);
-  await expect(weekTitle(page, "25–31 січня")).toBeVisible();
+  await expect(getWeekTitle(page, "25–31 січня")).toBeVisible();
   await swipe(page, 300, 100);
-  await expect(weekTitle(page, "1–7 лютого")).toBeVisible();
-  await expect(day(page, "Вівторок, 2 лютого")).toContainText("Аня");
+  await expect(getWeekTitle(page, "1–7 лютого")).toBeVisible();
+  await expect(getDay(page, "Вівторок, 2 лютого")).toContainText("Аня");
   await swipe(page, 100, 300);
-  await expect(weekTitle(page, "25–31 січня")).toBeVisible();
+  await expect(getWeekTitle(page, "25–31 січня")).toBeVisible();
 
   await page.getByRole("button", { name: "Сьогодні" }).click();
-  await expect(weekTitle(page, "11–17 січня")).toBeVisible();
+  await expect(getWeekTitle(page, "11–17 січня")).toBeVisible();
   await page.goBack();
-  await expect(weekTitle(page, "25–31 січня")).toBeVisible();
+  await expect(getWeekTitle(page, "25–31 січня")).toBeVisible();
 });
 
 test("collapses what does not fit into «ще 2»", async ({ page, master }) => {
@@ -93,7 +82,7 @@ test("collapses what does not fit into «ще 2»", async ({ page, master }) => 
 
   await page.goto(WEEK);
 
-  const thursday = day(page, "Четвер, 14 січня, 7 записів");
+  const thursday = getDay(page, "Четвер, 14 січня, 7 записів");
   const more = thursday.getByText(/^ще \d$/);
   await expect(more).toBeInViewport({ ratio: 1 });
   const shown = await thursday.getByText("Оля").count();
@@ -104,7 +93,7 @@ test("on a low screen the page scrolls and cells keep 112px", async ({ page, mas
   await page.setViewportSize({ width: 375, height: 560 });
   await page.goto(WEEK);
 
-  const box = await day(page, "Понеділок, 11 січня").boundingBox();
+  const box = await getDay(page, "Понеділок, 11 січня").boundingBox();
   expect(box?.height).toBeGreaterThanOrEqual(110);
   expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeGreaterThan(560);
   await expect(page.getByRole("button", { name: "Записати", exact: true })).toBeInViewport({
@@ -119,7 +108,7 @@ test("the header fits a 360px screen in a week between two years", async ({
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto("/?week=2026-12-28");
 
-  const title = weekTitle(page, "28 грудня – 3 січня");
+  const title = getWeekTitle(page, "28 грудня – 3 січня");
   await expect(title).toBeVisible();
   expect(await title.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
   for (const name of ["Сьогодні", "Попередній тиждень", "Наступний тиждень"]) {
@@ -131,7 +120,7 @@ test("the header fits a 360px screen in a week between two years", async ({
 test("marks today by the device clock, not the server's", async ({ page, master: _master }) => {
   await page.goto("/");
 
-  await expect(day(page, "Вівторок, 12 січня")).toContainText("сьогодні");
+  await expect(getDay(page, "Вівторок, 12 січня")).toContainText("сьогодні");
   await expect(page.getByText("сьогодні", { exact: true })).toHaveCount(1);
 });
 
@@ -140,23 +129,23 @@ test("moves «сьогодні» when the app is reopened the next day", async (
   master: _master,
 }) => {
   await page.goto("/");
-  await expect(day(page, "Вівторок, 12 січня")).toContainText("сьогодні");
+  await expect(getDay(page, "Вівторок, 12 січня")).toContainText("сьогодні");
 
   await page.clock.setFixedTime("2027-01-13T08:00:00+02:00");
   await returnToApp(page);
 
-  await expect(day(page, "Середа, 13 січня")).toContainText("сьогодні");
-  await expect(day(page, "Вівторок, 12 січня")).not.toContainText("сьогодні");
+  await expect(getDay(page, "Середа, 13 січня")).toContainText("сьогодні");
+  await expect(getDay(page, "Вівторок, 12 січня")).not.toContainText("сьогодні");
 });
 
 test("shows new data after returning to the app", async ({ page, master }) => {
   await page.goto(WEEK);
-  await expect(day(page, "П.ятниця, 15 січня, вільний день")).toBeVisible();
+  await expect(getDay(page, "П.ятниця, 15 січня, вільний день")).toBeVisible();
 
   await seedAppointment(master.userId, { date: "2027-01-15", time: "10:00", clientName: "Леся" });
   await returnToApp(page);
 
-  await expect(day(page, "П.ятниця, 15 січня")).toContainText("Леся");
+  await expect(getDay(page, "П.ятниця, 15 січня")).toContainText("Леся");
 });
 
 test("shows «Немає інтернету» while offline and loads the week afterwards", async ({
@@ -166,24 +155,24 @@ test("shows «Немає інтернету» while offline and loads the week a
 }) => {
   await seedAppointment(master.userId, { date: "2027-02-02", time: "10:00", clientName: "Аня" });
   await page.goto("/?week=2027-01-25");
-  await expect(day(page, "Середа, 27 січня, вільний день")).toBeVisible();
+  await expect(getDay(page, "Середа, 27 січня, вільний день")).toBeVisible();
   const banner = page.getByText("Немає інтернету");
   await expect(banner).toBeHidden();
 
   await context.setOffline(true);
   await expect(banner).toBeVisible();
   await page.getByRole("button", { name: "Наступний тиждень" }).click();
-  await expect(weekTitle(page, "1–7 лютого")).toBeVisible();
+  await expect(getWeekTitle(page, "1–7 лютого")).toBeVisible();
 
   await context.setOffline(false);
   await expect(banner).toBeHidden();
-  await expect(day(page, "Вівторок, 2 лютого")).toContainText("Аня");
+  await expect(getDay(page, "Вівторок, 2 лютого")).toContainText("Аня");
 });
 
 test("an invalid week in the address opens the current one", async ({ page, master: _master }) => {
   await page.goto("/?week=2027-13-99");
 
-  await expect(weekTitle(page, "11–17 січня")).toBeVisible();
+  await expect(getWeekTitle(page, "11–17 січня")).toBeVisible();
 });
 
 test("an unknown address leads to the 404 page", async ({ page, master: _master }) => {
@@ -191,5 +180,5 @@ test("an unknown address leads to the 404 page", async ({ page, master: _master 
 
   expect(response?.status()).toBe(404);
   await page.getByRole("link", { name: "До записів" }).click();
-  await expect(weekTitle(page, "11–17 січня")).toBeVisible();
+  await expect(getWeekTitle(page, "11–17 січня")).toBeVisible();
 });

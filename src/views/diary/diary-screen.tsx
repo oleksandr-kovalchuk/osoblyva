@@ -1,10 +1,11 @@
 "use client";
 
 import { PlusIcon } from "lucide-react";
-import { Suspense, use, type ComponentProps } from "react";
+import { Suspense, use } from "react";
 
 import { startOfWeek, type IsoDate } from "@/features/diary/lib/calendar";
 import type { DiaryData } from "@/features/diary/lib/diary-data";
+import { FormPanel } from "@/features/diary/ui/form-panel";
 import { OfflineBanner } from "@/features/diary/ui/offline-banner";
 import { useDiaryLocation } from "@/features/diary/ui/use-diary-location";
 import { useRefreshOnReturn } from "@/features/diary/ui/use-refresh-on-return";
@@ -14,29 +15,49 @@ import { WeekHeader } from "@/features/diary/ui/week-header";
 import { Button } from "@/shared/ui/button";
 import { SkipLink } from "@/shared/ui/skip-link";
 
-type LoadedWeekProps = Omit<ComponentProps<typeof WeekGrid>, "data"> & {
-  dataPromise: Promise<DiaryData>;
-};
+type DiaryProps = { today: IsoDate; location: ReturnType<typeof useDiaryLocation> };
 
-function LoadedWeek({ dataPromise, ...gridProps }: LoadedWeekProps) {
-  return <WeekGrid {...gridProps} data={use(dataPromise)} />;
+function Week({ today, location, data }: DiaryProps & { data: DiaryData | null }) {
+  return (
+    <WeekGrid
+      monday={location.monday}
+      today={today}
+      data={data}
+      onGoToWeek={location.goToWeek}
+      onOpenDay={location.openDay}
+      onOpenNew={location.openNew}
+      onOpenMonth={location.openMonth}
+    />
+  );
+}
+
+function LoadedDiary({ dataPromise, ...props }: DiaryProps & { dataPromise: Promise<DiaryData> }) {
+  const data = use(dataPromise);
+  const { location } = props;
+
+  return (
+    <>
+      <Week {...props} data={data} />
+      <FormPanel
+        form={location.form}
+        data={data}
+        onReopen={(form) =>
+          form.kind === "new" ? location.openNew(form.date) : location.openEdit(form.id)
+        }
+        onClose={location.close}
+        onSaved={location.closeSaved}
+      />
+    </>
+  );
 }
 
 type DiaryScreenProps = { serverToday: IsoDate; dataPromise: Promise<DiaryData> };
 
 export function DiaryScreen({ serverToday, dataPromise }: DiaryScreenProps) {
   const today = useToday(serverToday);
-  const { monday, goToWeek, openDay, openNew, openMonth } = useDiaryLocation(today, serverToday);
+  const location = useDiaryLocation(today, serverToday);
   useRefreshOnReturn();
-
-  const gridProps = {
-    monday,
-    today,
-    onGoToWeek: goToWeek,
-    onOpenDay: openDay,
-    onOpenNew: openNew,
-    onOpenMonth: openMonth,
-  };
+  const { monday, goToWeek, openNew } = location;
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -44,8 +65,8 @@ export function DiaryScreen({ serverToday, dataPromise }: DiaryScreenProps) {
       <WeekHeader monday={monday} today={today} onGoToWeek={goToWeek} />
       <OfflineBanner />
       <main id="week" tabIndex={-1} className="flex flex-1 flex-col outline-none">
-        <Suspense fallback={<WeekGrid {...gridProps} data={null} />}>
-          <LoadedWeek {...gridProps} dataPromise={dataPromise} />
+        <Suspense fallback={<Week today={today} location={location} data={null} />}>
+          <LoadedDiary today={today} location={location} dataPromise={dataPromise} />
         </Suspense>
         <div className="sticky bottom-0 border-t bg-background px-4 pt-2.5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
           <Button

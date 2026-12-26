@@ -1,17 +1,18 @@
 import type { Appointment } from "../server/appointments";
 import type { DateRange, IsoDate } from "./calendar";
+import type { KnownClient } from "./match-clients";
 
-/** The appointments of the loaded days. */
-export type DiaryData = DateRange & { appointments: Appointment[] };
+export type DiaryData = {
+  /** The days whose appointments are loaded. */
+  range: DateRange;
+  appointments: Appointment[];
+  /** For more days than the range: the calendars show only how busy a day is. */
+  counts: Record<IsoDate, number>;
+  clients: KnownClient[];
+};
 
 /** Null while the day isn't loaded, which is not the same as a free day. */
 export function readDay(data: DiaryData | null, date: IsoDate): Appointment[] | null {
-  if (!data || date < data.from || date > data.to) return null;
+  if (!data || date < data.range.from || date > data.range.to) return null;
   return data.appointments.filter((appointment) => appointment.date === date);
-}
-
-export function countAppointments(appointments: Appointment[]): Record<IsoDate, number> {
-  const counts: Record<IsoDate, number> = {};
-  for (const { date } of appointments) counts[date] = (counts[date] ?? 0) + 1;
-  return counts;
 }

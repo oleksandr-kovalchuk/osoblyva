@@ -32,6 +32,12 @@ export const test = base.extend<{ master: Master }>({
   },
 });
 
+/** Returns the new appointment's id. */
 export async function seedAppointment(userId: string, fields: AppointmentFields) {
-  await db.insert(appointment).values({ userId, ...fields });
+  const [row] = await db
+    .insert(appointment)
+    .values({ userId, ...fields })
+    .returning({ id: appointment.id });
+  if (!row) throw new Error("The insert returned no row");
+  return row.id;
 }

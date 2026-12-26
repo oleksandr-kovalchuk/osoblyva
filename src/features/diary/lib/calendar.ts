@@ -61,8 +61,9 @@ export function addMonths(month: YearMonth, months: number): YearMonth {
   return monthOf(toIsoDate(date));
 }
 
-function monthRange(month: YearMonth): DateRange {
-  return { from: `${month}-01`, to: addDays(`${addMonths(month, 1)}-01`, -1) };
+/** From the first day of one month to the last day of another, by default the same one. */
+export function monthRange(month: YearMonth, lastMonth = month): DateRange {
+  return { from: `${month}-01`, to: addDays(`${addMonths(lastMonth, 1)}-01`, -1) };
 }
 
 /** What the week's screen shows: the week itself and the month in its corner. */

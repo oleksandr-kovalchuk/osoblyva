@@ -71,6 +71,13 @@ export function useDiaryLocation(today: IsoDate, serverToday: IsoDate) {
     }
   }
 
+  /** Back to where the form was opened, now showing the day the appointment went to. */
+  function closeSaved(date: IsoDate) {
+    if (location.day && location.day !== date) move({ ...NOTHING_OPEN, day: date }, "replace");
+    else if (startOfWeek(date) === location.monday) close();
+    else goToWeek(startOfWeek(date));
+  }
+
   return {
     ...location,
     goToWeek,
@@ -79,5 +86,6 @@ export function useDiaryLocation(today: IsoDate, serverToday: IsoDate) {
     openNew: (date: IsoDate) => open({ new: date, edit: null }),
     openEdit: (id: string) => open({ edit: id, new: null }),
     close,
+    closeSaved,
   };
 }
