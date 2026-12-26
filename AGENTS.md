@@ -20,6 +20,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - What and why: [design](docs/superpowers/specs/2026-12-26-diary-design.md), [mockup](docs/superpowers/specs/2026-12-26-diary-mockup.html), [plan](docs/superpowers/plans/2026-12-26-diary.md). Where they differ, the design wins.
 - Deviations: [.claude/rules/deviations.md](.claude/rules/deviations.md), reasons in [docs/decisions/](docs/decisions/).
 - Layers: `app` -> `views` -> `features` -> `shared`.
-- Mobile first; the desktop layout starts at 1024 px (`lg`). Touch targets are at least 44 px. Light theme only.
+- Mobile first; the desktop layout starts at 1024 px (`lg`). The server sends both layouts of a day and CSS shows one. Touch targets are at least 44 px. Light theme only.
 - Appointments hold other people's personal data: names, phones and notes never reach logs, and neither does a Drizzle error's message, which contains the query's values.
+- The open week, day, month and form live in the address; they are opened and closed only through `useDiaryLocation`, which keeps "Back" working.
+- E2E tests run on port 3100 with the database `osoblyva_e2e`, on the last `pnpm build`.
 - Commit or push only when the owner asks. No co-author lines and no mention of AI tools in commits.

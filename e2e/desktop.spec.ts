@@ -1,6 +1,6 @@
-import { expect, type Page } from "@playwright/test";
+import { expect } from "@playwright/test";
 
-import { getDay, getPanel, getWeekTitle } from "./diary-locators";
+import { getColumn, getDay, getPanel, getWeekTitle } from "./diary-locators";
 import { seedAppointment, test } from "./fixtures";
 import { expectNoAccessibilityViolations } from "./page-checks";
 
@@ -14,13 +14,6 @@ const OLIA = {
   phone: "067 000 12 34",
   note: "манікюр, гель. Алергія на акрил, взяти базу без кислоти",
 };
-
-/** A day's cell with its details; a sheet or a window over the week hides it from roles. */
-function getColumn(page: Page, title: string) {
-  return page
-    .getByRole("listitem")
-    .filter({ has: page.getByRole("heading", { name: title, exact: true }) });
-}
 
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime("2027-01-12T10:00:00+02:00");

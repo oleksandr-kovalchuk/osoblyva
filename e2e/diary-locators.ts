@@ -5,6 +5,17 @@ export function getDay(page: Page, title: string) {
   return page.getByRole("button", { name: new RegExp(`^${title}`) });
 }
 
+/** A day on a computer, with its details; a window over the week hides it from roles. */
+export function getColumn(page: Page, title: string) {
+  return (
+    page
+      .getByRole("listitem")
+      .filter({ has: page.getByRole("heading", { name: title, exact: true }) })
+      // Past the phone's version of the same day, a hidden button
+      .locator("> div")
+  );
+}
+
 export function getWeekTitle(page: Page, title: string) {
   return page.getByRole("heading", { level: 1, name: title, exact: true });
 }

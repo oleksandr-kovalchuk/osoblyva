@@ -16,6 +16,11 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # Placeholders, not secrets, since pull request jobs run the PR's code
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/osoblyva
+      BETTER_AUTH_SECRET: a-placeholder-that-only-ci-ever-uses
+      BETTER_AUTH_URL: http://localhost:3000
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -44,6 +49,7 @@ jobs:
       - run: pnpm unused
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm db:up
       - run: pnpm e2e
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

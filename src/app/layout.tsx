@@ -14,7 +14,7 @@ const onest = Onest({
 export const metadata: Metadata = {
   title: { default: "Особлива", template: "%s | Особлива" },
   description: "Записник для б'юті-майстрів: увесь тиждень на одному екрані.",
-  icons: { icon: "data:," },
+  appleWebApp: { title: "Особлива" },
 };
 
 export const viewport: Viewport = {

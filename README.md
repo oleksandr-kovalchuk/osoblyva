@@ -14,4 +14,30 @@ A diary for beauty masters: the whole week on one screen, a client written down 
 - `pnpm db:generate`: a migration for a changed schema, applied by `pnpm db:migrate`
 - `pnpm test`: unit, database and component tests; Docker has to be running
 - `pnpm build`, then `pnpm start`: the production build
-- `pnpm e2e`: browser tests with accessibility and JS size checks, on the production build. First run `pnpm build`, stop `pnpm dev` (it holds the same port) and, once per machine, run `pnpm exec playwright install chromium`
+- `pnpm e2e`: browser tests with accessibility and JS size checks, on the production build and a database of their own (`osoblyva_e2e`). First run `pnpm build` and, once per machine, `pnpm exec playwright install chromium`
+- `pnpm user:set-password`: a new password for a master who forgot theirs. The app sends no emails, so there is no other way back in. It asks for the email and the password, and signs the master out everywhere
+- `pnpm audit:purge`: removes security log rows older than 90 days; to be run daily once the app is live
+
+## Critical flows
+
+Each has browser tests in `e2e/`, for the phone and the computer layout:
+
+1. Sign up, sign in, sign out; sign in with a replaced password.
+2. Write a new client down, then the same one from a suggestion.
+3. Open a day and see the phone and the note.
+4. Change an appointment and move it to another week.
+5. Delete an appointment and bring it back.
+6. Another master neither sees nor changes someone else's appointment (`src/features/diary/`, against a real database).
+
+## Personal data
+
+Everything is in the app's own Postgres database. There is no analytics and no emails.
+
+| Data                                         | Why                          | How long                                                |
+| -------------------------------------------- | ---------------------------- | ------------------------------------------------------- |
+| Master's email and password hash             | Signing in                   | Until the account is deleted                            |
+| Session: IP address and browser              | Keeping the master signed in | 90 days after the last visit, or until sign-out         |
+| Clients' names, phones and notes             | The diary itself             | Until the master deletes the appointment or the account |
+| Security log: action, account ID, IP address | Investigating a break-in     | 90 days, also after the account is deleted              |
+
+Names, phones, notes and emails never reach the logs.
