@@ -1,7 +1,6 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware, getIP } from "better-auth/api";
-import { nextCookies } from "better-auth/next-js";
 
 import { env } from "@/env";
 import { recordAuditEvent } from "@/shared/audit/audit-log";
@@ -27,6 +26,8 @@ export const auth = betterAuth({
   }),
   // Below "error", Better Auth logs emails, such as one that signs up twice
   logger: { level: "error", log: (_level, message) => logger.error({ source: "auth" }, message) },
+  // To the route, which logs them itself: Better Auth would print the query's values, emails included
+  onAPIError: { throw: true },
   emailAndPassword: {
     enabled: true,
     // Also makes sign-up answer the same for an existing email
@@ -71,6 +72,4 @@ export const auth = betterAuth({
       });
     }),
   },
-  // The last plugin: otherwise auth calls in Server Actions don't set cookies
-  plugins: [nextCookies()],
 });

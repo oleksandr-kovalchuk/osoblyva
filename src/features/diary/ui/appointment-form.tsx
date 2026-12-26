@@ -27,9 +27,11 @@ import type { Appointment } from "../server/appointments";
 import { ClientNameInput } from "./client-name-input";
 import { DayPicker } from "./day-picker";
 import { FormField } from "./form-field";
-import { notifyDeleted, notifySaved } from "./notify";
+import { notifyDeleted, notifyFailed, notifySaved } from "./notify";
 import { runAction } from "./run-action";
 import { SaveError, type Failure } from "./save-error";
+
+export type FormStatus = "clean" | "dirty" | "saving";
 
 type AppointmentFormProps = {
   /** Null for a new one. */
@@ -38,10 +40,16 @@ type AppointmentFormProps = {
   clients: KnownClient[];
   counts: Record<IsoDate, number>;
   timeRef?: RefCallback<HTMLInputElement>;
-  onDirtyChange: (isDirty: boolean) => void;
+  /** False from the moment the master closes it, while a request may still be under way. */
+  isShown: boolean;
+  onStatusChange: (status: FormStatus) => void;
   /** With the date of the saved appointment, or null once it is deleted. */
   onDone: (date: IsoDate | null) => void;
 };
+
+function getIdleStatus(isDirty: boolean): FormStatus {
+  return isDirty ? "dirty" : "clean";
+}
 
 export function AppointmentForm({
   appointment,
@@ -49,7 +57,8 @@ export function AppointmentForm({
   clients,
   counts,
   timeRef,
-  onDirtyChange,
+  isShown,
+  onStatusChange,
   onDone,
 }: AppointmentFormProps) {
   const isOffline = useOffline();
@@ -70,51 +79,64 @@ export function AppointmentForm({
   const date = useWatch({ control, name: "date" });
   const isPending = isSubmitting || isDeleting;
 
-  const reportDirty = useEffectEvent(onDirtyChange);
-  useEffect(() => reportDirty(isDirty), [isDirty]);
+  const status = isSubmitting ? "saving" : getIdleStatus(isDirty && !isDeleting);
+  const reportStatus = useEffectEvent(onStatusChange);
+  useEffect(() => {
+    reportStatus(status);
+  }, [status]);
 
   // A save that ends after the master closed the form must not move them anywhere
-  const isOpen = useRef(true);
+  const isOpen = useRef(isShown);
   useEffect(() => {
-    isOpen.current = true;
+    isOpen.current = isShown;
     return () => {
       isOpen.current = false;
     };
-  }, []);
+  }, [isShown]);
+
+  // The same for every try, so one whose answer was lost doesn't add a second appointment
+  const requestId = useRef<string>(null);
 
   function finish(savedDate: IsoDate | null) {
     if (isOpen.current) onDone(savedDate);
   }
 
+  function fail(reason: Failure, values: Pick<Appointment, "clientName" | "date" | "time">) {
+    if (isOpen.current) setFailure(reason);
+    else notifyFailed(reason.verb, { ...values, time: parseTime(values.time) ?? values.time });
+  }
+
   async function save(values: AppointmentInput) {
     setFailure(null);
     // While offline, Next would hold the request, and the master would wait for nothing
-    const { appointment: saved, error } = isOffline
+    requestId.current ??= crypto.randomUUID();
+    const { data, error } = isOffline
       ? { error: "UNKNOWN" as const }
       : await runAction(
           appointment
             ? updateAppointment({ ...values, id: appointment.id })
-            : createAppointment(values),
+            : createAppointment({ ...values, requestId: requestId.current }),
         );
     if (error) {
-      setFailure({ code: error, verb: "зберегти" });
+      fail({ code: error, verb: "зберегти" }, values);
       return;
     }
-    notifySaved(appointment ? "Збережено" : "Записано", saved);
-    finish(saved.date);
+    notifySaved(appointment ? "Збережено" : "Записано", data.appointment);
+    finish(data.appointment.date);
   }
 
-  function handleDelete(id: string) {
+  function handleDelete(opened: Appointment) {
     setFailure(null);
     startDeleting(async () => {
-      const { appointment: deleted, error } = isOffline
+      const { data, error } = isOffline
         ? { error: "UNKNOWN" as const }
-        : await runAction(deleteAppointment({ id }));
+        : await runAction(deleteAppointment({ id: opened.id }));
       if (error) {
-        setFailure({ code: error, verb: "видалити" });
+        fail({ code: error, verb: "видалити" }, opened);
         return;
       }
-      notifyDeleted(deleted);
+      // Without it when a request was repeated: the answer to the first one was lost
+      notifyDeleted(data.appointment ?? opened);
       finish(null);
     });
   }
@@ -161,6 +183,8 @@ export function AppointmentForm({
                   autoComplete="off"
                   placeholder="10:00"
                   className="tabular-nums"
+                  // Typing then replaces the time instead of mixing with its digits
+                  onClick={(event) => event.currentTarget.select()}
                   onChange={(event) => field.onChange(typeTime(event.target.value))}
                   onBlur={() => {
                     field.onChange(parseTime(field.value) ?? field.value);
@@ -183,7 +207,6 @@ export function AppointmentForm({
                   clients={clients}
                   autoComplete="off"
                   autoCapitalize="words"
-                  enterKeyHint="next"
                   onSelectClient={handleSelectClient}
                 />
               )}
@@ -229,7 +252,7 @@ export function AppointmentForm({
             className="text-destructive"
             disabled={isPending}
             focusableWhenDisabled
-            onClick={() => handleDelete(appointment.id)}
+            onClick={() => handleDelete(appointment)}
           >
             Видалити запис
           </Button>

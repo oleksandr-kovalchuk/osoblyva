@@ -1,6 +1,6 @@
-import { expect } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
-import { getDay, getWeekTitle, returnToApp, swipe } from "./diary-locators";
+import { getDay, getPanel, getWeekTitle, returnToApp, swipe } from "./diary-locators";
 import { seedAppointment, test } from "./fixtures";
 import { expectNoAccessibilityViolations } from "./page-checks";
 
@@ -52,8 +52,91 @@ test("arrows, swipe and «Сьогодні» change the week", async ({ page, ma
 
   await page.getByRole("button", { name: "Сьогодні" }).click();
   await expect(getWeekTitle(page, "11–17 січня")).toBeVisible();
+  // The real clock of the server is in another week, so the address names this one
+  await expect(page).toHaveURL(WEEK);
   await page.goBack();
   await expect(getWeekTitle(page, "25–31 січня")).toBeVisible();
+});
+
+/** Every load of a page's data takes longer, as on a slow mobile connection. */
+async function slowDownLoads(page: Page) {
+  await page.route("**/*", async (route) => {
+    if (route.request().headers().rsc) await new Promise((resolve) => setTimeout(resolve, 700));
+    await route.continue();
+  });
+}
+
+// The next week is in another month, whose appointments aren't here yet
+for (const [action, act] of [
+  [
+    "a day is opened",
+    async (page: Page) => {
+      await getDay(page, "Вівторок, 2 лютого").click();
+      await expect(getPanel(page)).toContainText("Аня");
+      await page.keyboard.press("Escape");
+    },
+  ],
+  [
+    "the form is opened",
+    async (page: Page) => {
+      await page.getByRole("button", { name: "Записати", exact: true }).click();
+      await expect(getPanel(page)).toBeVisible();
+    },
+  ],
+  [
+    "Back and Forward are pressed",
+    async (page: Page) => {
+      await page.goBack();
+      await expect(getWeekTitle(page, "25–31 січня")).toBeVisible();
+      await page.goForward();
+    },
+  ],
+] as const) {
+  test(`a week still loads when ${action} before it arrives`, async ({ page, master }) => {
+    await seedAppointment(master.userId, {
+      date: "2027-02-02",
+      time: "10:00",
+      clientName: "Аня",
+    });
+    await page.goto("/?week=2027-01-25");
+    await expect(getDay(page, "Вівторок, 26 січня, вільний день")).toBeVisible();
+    await slowDownLoads(page);
+
+    await page.getByRole("button", { name: "Наступний тиждень" }).click();
+    await expect(getWeekTitle(page, "1–7 лютого")).toBeVisible();
+    await act(page);
+
+    await expect(page.getByText("Аня").first()).toBeAttached();
+  });
+}
+
+test("new data still comes after returning to the app, whatever is opened or closed meanwhile", async ({
+  page,
+  master,
+}) => {
+  await page.goto(WEEK);
+  await expect(getDay(page, "Вівторок, 12 січня, вільний день")).toBeVisible();
+  await page.getByRole("button", { name: /Календар місяця/ }).click();
+  await expect(getPanel(page)).toBeVisible();
+  await slowDownLoads(page);
+
+  await seedAppointment(master.userId, { date: "2027-01-12", time: "10:00", clientName: "Аня" });
+  await returnToApp(page);
+  await page.keyboard.press("Escape");
+  await expect(getPanel(page)).toBeHidden();
+  await expect(getDay(page, "Вівторок, 12 січня, 1 запис")).toContainText("Аня");
+
+  await seedAppointment(master.userId, { date: "2027-01-12", time: "11:00", clientName: "Іра" });
+  await returnToApp(page);
+  await getDay(page, "Вівторок, 12 січня").click();
+  await expect(getPanel(page)).toContainText("Іра");
+  await page.goBack();
+  await expect(getPanel(page)).toBeHidden();
+});
+
+test("two fingers can zoom the week", async ({ page, master: _master }) => {
+  await page.goto(WEEK);
+  await expect(page.getByRole("list")).toHaveCSS("touch-action", "pan-y pinch-zoom");
 });
 
 test("collapses what does not fit into «ще 2»", async ({ page, master }) => {

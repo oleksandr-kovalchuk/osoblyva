@@ -38,6 +38,8 @@ export const appointmentSchema = z.object({
   note: optionalText(MAX_NOTE_LENGTH),
 });
 
+export const newAppointmentSchema = z.extend(appointmentSchema, { requestId: z.uuid() });
+
 export const appointmentIdSchema = z.object({ id: z.uuid() });
 
 export const appointmentUpdateSchema = z.extend(appointmentSchema, appointmentIdSchema.shape);

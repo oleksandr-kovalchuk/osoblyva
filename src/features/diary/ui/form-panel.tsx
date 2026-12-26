@@ -9,7 +9,7 @@ import type { IsoDate } from "../lib/calendar";
 import type { DiaryData } from "../lib/diary-data";
 import type { DiaryLocation } from "../lib/diary-location";
 import type { Appointment } from "../server/appointments";
-import { AppointmentForm } from "./appointment-form";
+import { AppointmentForm, type FormStatus } from "./appointment-form";
 import { DiscardDialog } from "./discard-dialog";
 
 type FormLocation = NonNullable<DiaryLocation["form"]>;
@@ -45,18 +45,22 @@ function MissingAppointment({ onClose }: { onClose: () => void }) {
 export function FormPanel({ form, data, onReopen, onClose, onSaved }: FormPanelProps) {
   const timeInput = useRef<HTMLInputElement>(null);
   const [target, setTarget] = useState<Target | null>(null);
-  const [isDirty, setIsDirty] = useState(false);
+  // "closed" from the master's decision to the change of the address
+  const [status, setStatus] = useState<FormStatus | "closed">("clean");
   const [isDiscardAsked, setIsDiscardAsked] = useState(false);
 
   if (form && toKey(form) !== target?.key) {
     const appointment =
       form.kind === "edit" ? data.appointments.find(({ id }) => id === form.id) : undefined;
     setTarget({ key: toKey(form), form, appointment: appointment ?? null });
-    setIsDirty(false);
+    setStatus("clean");
   }
+  if (!form && status === "closed") setStatus("clean");
 
   // "Back" has already changed the address: put it back and ask, instead of losing the text
-  const isLeftUnsaved = !form && isDirty;
+  const hasUnsaved = status === "dirty" || status === "saving";
+  const isLeftUnsaved = !form && hasUnsaved;
+  const isShown = isLeftUnsaved || (!!form && status !== "closed");
   if (isLeftUnsaved && !isDiscardAsked) setIsDiscardAsked(true);
   const reopen = useEffectEvent(() => {
     if (target) onReopen(target.form);
@@ -66,13 +70,15 @@ export function FormPanel({ form, data, onReopen, onClose, onSaved }: FormPanelP
   }, [isLeftUnsaved]);
 
   function close() {
-    setIsDirty(false);
+    setStatus("closed");
     setIsDiscardAsked(false);
     onClose();
   }
 
   function handleDone(date: IsoDate | null) {
-    setIsDirty(false);
+    setStatus("closed");
+    // The question of whether to close may be open over the form
+    setIsDiscardAsked(false);
     if (date) onSaved(date);
     else onClose();
   }
@@ -83,7 +89,7 @@ export function FormPanel({ form, data, onReopen, onClose, onSaved }: FormPanelP
     <Dialog
       open={!!form || isLeftUnsaved}
       onOpenChange={(_open, details) => {
-        if (isDirty) {
+        if (hasUnsaved) {
           details.cancel();
           setIsDiscardAsked(true);
         } else close();
@@ -103,13 +109,18 @@ export function FormPanel({ form, data, onReopen, onClose, onSaved }: FormPanelP
             timeRef={(element) => {
               timeInput.current = element;
             }}
-            onDirtyChange={setIsDirty}
+            isShown={isShown}
+            // A save that goes on after closing must not open the form again
+            onStatusChange={(next) => {
+              if (isShown) setStatus(next);
+            }}
             onDone={handleDone}
           />
         )}
       </DialogContent>
       <DiscardDialog
         isOpen={isDiscardAsked}
+        isSaving={status === "saving"}
         onDiscard={close}
         onContinue={() => setIsDiscardAsked(false)}
       />

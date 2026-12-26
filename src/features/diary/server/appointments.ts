@@ -67,10 +67,15 @@ export async function listKnownClients(): Promise<KnownClient[]> {
     .limit(MAX_KNOWN_CLIENTS);
 }
 
-export async function insertAppointment(userId: string, values: AppointmentValues) {
+/** The same request sent again changes the appointment it has already added. */
+export async function insertAppointment(
+  userId: string,
+  { requestId, ...values }: AppointmentValues & { requestId: string },
+) {
   const [row] = await db
     .insert(appointment)
-    .values({ ...values, userId })
+    .values({ ...values, userId, requestId })
+    .onConflictDoUpdate({ target: [appointment.userId, appointment.requestId], set: values })
     .returning(COLUMNS);
   if (!row) throw new Error("The insert returned no row");
   return toAppointment(row);

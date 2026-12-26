@@ -22,11 +22,12 @@ async function saveOlia() {
     <Dialog open>
       <DialogContent>
         <AppointmentForm
+          isShown
           appointment={null}
           date="2027-01-14"
           clients={[]}
           counts={{}}
-          onDirtyChange={vi.fn<(isDirty: boolean) => void>()}
+          onStatusChange={vi.fn<(status: string) => void>()}
           onDone={onDone}
         />
       </DialogContent>
@@ -52,7 +53,21 @@ test("sends what was typed and reports the saved date", async () => {
     clientName: "Оля",
     phone: "",
     note: "",
+    requestId: expect.any(String),
   });
+});
+
+test("a second try sends the same request id, so the server can tell a repeat", async () => {
+  vi.mocked(createAppointment).mockReset().mockRejectedValue(new TypeError("Failed to fetch"));
+
+  await saveOlia();
+  await screen.findByRole("alert");
+  await userEvent.click(screen.getByRole("button", { name: "Записати" }));
+
+  await vi.waitFor(() => expect(createAppointment).toHaveBeenCalledTimes(2));
+  const [first, second] = vi.mocked(createAppointment).mock.calls;
+  expect(first?.[0].requestId).toEqual(expect.any(String));
+  expect(second?.[0].requestId).toBe(first?.[0].requestId);
 });
 
 test.each([

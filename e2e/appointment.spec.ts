@@ -1,8 +1,9 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Page, type Route } from "@playwright/test";
 import { eq } from "drizzle-orm";
 
 import { db } from "@/shared/db/db";
 import { appointment } from "@/shared/db/schema/appointment";
+import { session } from "@/shared/db/schema/auth";
 
 import { getDay, getPanel, getWeekTitle } from "./diary-locators";
 import { seedAppointment, test } from "./fixtures";
@@ -45,6 +46,23 @@ async function openToEdit(page: Page, userId: string) {
   const form = getForm(page);
   await expect(form.name).toHaveValue("Оля Бондар");
   return { ...form, id };
+}
+
+/** Runs `handle` for the first request of a Server Action; the later ones go through. */
+async function interceptFirstAction(page: Page, handle: (route: Route) => Promise<void>) {
+  let isFirst = true;
+  await page.route("**/*", async (route) => {
+    const isAction = !!route.request().headers()["next-action"];
+    if (!isAction || !isFirst) return route.continue();
+    isFirst = false;
+    await handle(route);
+  });
+}
+
+/** The server does its work, but the phone loses the connection before the answer. */
+async function loseAnswer(route: Route) {
+  await route.fetch();
+  await route.abort("internetdisconnected");
 }
 
 test.beforeEach(async ({ page }) => {
@@ -236,3 +254,133 @@ test("the save button is reachable at 375×400", async ({ page, master: _master 
 
   await expect(form.add).toBeInViewport({ ratio: 1 });
 });
+
+test("a lost answer to a save doesn't write the client down twice", async ({ page, master }) => {
+  const form = await openFreeThursday(page);
+  await form.time.fill("10:00");
+  await form.name.fill("Оля");
+  await interceptFirstAction(page, loseAnswer);
+
+  await form.add.click();
+
+  await expect(page.getByText("Записано: Оля, чт 14 січня, 10:00")).toBeVisible();
+  expect(await db.$count(appointment, eq(appointment.userId, master.userId))).toBe(1);
+});
+
+test("a lost answer to a deletion still offers to bring it back", async ({ page, master }) => {
+  const form = await openToEdit(page, master.userId);
+  await interceptFirstAction(page, loseAnswer);
+
+  await form.dialog.getByRole("button", { name: "Видалити запис" }).click();
+  await expect(page.getByText("Видалено: Оля Бондар, 09:00")).toBeVisible();
+  await page.getByRole("button", { name: "Повернути" }).click();
+
+  await expect(getDay(page, "Вівторок, 12 січня, 1 запис")).toContainText("Оля Бондар");
+  const [restored] = await db
+    .select()
+    .from(appointment)
+    .where(eq(appointment.userId, master.userId));
+  expect(restored).toMatchObject({ clientName: "Оля Бондар", phone: OLIA.phone });
+});
+
+test("closing during a slow save says that it goes on", async ({ page, master: _master }) => {
+  const form = await openFreeThursday(page);
+  await form.time.fill("10:00");
+  await form.name.fill("Оля");
+  let finishSave = () => {};
+  const isSaveAllowed = new Promise<void>((resolve) => {
+    finishSave = resolve;
+  });
+  await interceptFirstAction(page, async (route) => {
+    await isSaveAllowed;
+    await route.continue();
+  });
+
+  await form.add.click();
+  await form.dialog.getByRole("button", { name: "Закрити" }).click();
+  const question = page.getByRole("alertdialog", { name: "Зміни ще зберігаються. Закрити?" });
+  await expect(question).toBeVisible();
+  finishSave();
+
+  await expect(page.getByText("Записано: Оля, чт 14 січня, 10:00")).toBeVisible();
+  await expect(question).toBeHidden();
+  await expect(form.dialog).toBeHidden();
+});
+
+test("a save that fails after closing is reported", async ({ page, master: _master }) => {
+  const form = await openFreeThursday(page);
+  await form.time.fill("10:00");
+  await form.name.fill("Оля");
+  let failSave = () => {};
+  const isFailureAllowed = new Promise<void>((resolve) => {
+    failSave = resolve;
+  });
+  await interceptFirstAction(page, async (route) => {
+    await isFailureAllowed;
+    await route.fulfill({ status: 500, body: "" });
+  });
+
+  await form.add.click();
+  await form.dialog.getByRole("button", { name: "Закрити" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Закрити" }).click();
+  await expect(form.dialog).toBeHidden();
+  failSave();
+
+  await expect(page.getByText("Не вдалося зберегти: Оля, чт 14 січня, 10:00")).toBeVisible();
+  await expect(form.dialog).toBeHidden();
+});
+
+test("typing over a time replaces it, wherever the tap lands", async ({ page, master }) => {
+  const form = await openToEdit(page, master.userId);
+  const box = await form.time.boundingBox();
+  if (!box) throw new Error("The time field isn't on the screen");
+
+  for (const [x, typed, expected] of [
+    [3, "1130", "11:30"],
+    [30, "1245", "12:45"],
+    [box.width - 5, "1015", "10:15"],
+  ] as const) {
+    await form.time.tap({ position: { x, y: box.height / 2 } });
+    await page.keyboard.type(typed);
+    await expect(form.time).toHaveValue(expected);
+    await form.note.tap();
+  }
+});
+
+test("the keyboard's key in the name field doesn't promise the next field", async ({
+  page,
+  master: _master,
+}) => {
+  const form = await openFreeThursday(page);
+  // Pressing it saves the appointment
+  await expect(form.name).not.toHaveAttribute("enterkeyhint", "next");
+});
+
+for (const [ending, endSession] of [
+  [
+    "on the server",
+    async (_page: Page, userId: string) => {
+      await db.delete(session).where(eq(session.userId, userId));
+    },
+  ],
+  ["in another tab", async (page: Page) => page.context().clearCookies()],
+] as const) {
+  test(`a session that ended ${ending} keeps the text and leads to sign-in`, async ({
+    page,
+    master,
+  }) => {
+    const form = await openFreeThursday(page);
+    await form.time.fill("10:00");
+    await form.name.fill("Оля");
+    await endSession(page, master.userId);
+
+    await form.add.click();
+
+    await expect(form.dialog.getByText("Сеанс завершено.")).toBeVisible();
+    await expect(form.name).toHaveValue("Оля");
+    await expect(form.dialog.getByRole("link", { name: "Увійди ще раз" })).toHaveAttribute(
+      "href",
+      "/sign-in",
+    );
+  });
+}

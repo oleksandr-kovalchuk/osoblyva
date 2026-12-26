@@ -4,7 +4,7 @@ import { PlusIcon } from "lucide-react";
 import { Suspense, use } from "react";
 
 import { startOfWeek, type IsoDate } from "@/features/diary/lib/calendar";
-import type { DiaryData } from "@/features/diary/lib/diary-data";
+import type { DiaryData, LoadedPeriod } from "@/features/diary/lib/diary-data";
 import { DaySheet } from "@/features/diary/ui/day-sheet";
 import { FormPanel } from "@/features/diary/ui/form-panel";
 import { MonthSheet } from "@/features/diary/ui/month-sheet";
@@ -14,6 +14,7 @@ import { useRefreshOnReturn } from "@/features/diary/ui/use-refresh-on-return";
 import { useToday } from "@/features/diary/ui/use-today";
 import { WeekGrid } from "@/features/diary/ui/week-grid";
 import { WeekHeader } from "@/features/diary/ui/week-header";
+import { useKeepSignedIn } from "@/shared/auth/use-keep-signed-in";
 import { Button } from "@/shared/ui/button";
 import { SkipLink } from "@/shared/ui/skip-link";
 
@@ -73,12 +74,17 @@ function LoadedDiary({ dataPromise, ...props }: DiaryProps & { dataPromise: Prom
   );
 }
 
-type DiaryScreenProps = { serverToday: IsoDate; dataPromise: Promise<DiaryData> };
+type DiaryScreenProps = {
+  serverToday: IsoDate;
+  loaded: LoadedPeriod;
+  dataPromise: Promise<DiaryData>;
+};
 
-export function DiaryScreen({ serverToday, dataPromise }: DiaryScreenProps) {
+export function DiaryScreen({ serverToday, loaded, dataPromise }: DiaryScreenProps) {
   const today = useToday(serverToday);
-  const location = useDiaryLocation(today, serverToday);
+  const location = useDiaryLocation(today, serverToday, loaded);
   useRefreshOnReturn();
+  useKeepSignedIn();
   const { monday, goToWeek, openNew } = location;
 
   function handleAdd() {

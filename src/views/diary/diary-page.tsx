@@ -9,9 +9,10 @@ import {
   todayIn,
   weekAndMonthRange,
   type IsoDate,
+  type DateRange,
   type YearMonth,
 } from "@/features/diary/lib/calendar";
-import type { DiaryData } from "@/features/diary/lib/diary-data";
+import type { DiaryData, LoadedPeriod } from "@/features/diary/lib/diary-data";
 import { resolveLocation } from "@/features/diary/lib/diary-location";
 import { loadDiaryParams } from "@/features/diary/lib/diary-params";
 import {
@@ -33,7 +34,7 @@ const COUNTED_MONTHS_AHEAD = 3;
 type DiaryPageProps = { searchParams: Promise<SearchParams> };
 
 /** The months around the open week, and up to the one open in the calendar. */
-function getCountsRange(monday: IsoDate, openMonth: YearMonth | null) {
+function getCountsRange(monday: IsoDate, openMonth: YearMonth | null): DateRange {
   const month = monthOfWeek(monday);
   const first = addMonths(month, -1);
   const last = addMonths(month, COUNTED_MONTHS_AHEAD);
@@ -42,9 +43,8 @@ function getCountsRange(monday: IsoDate, openMonth: YearMonth | null) {
   return monthRange(first, last);
 }
 
-async function loadDiary(monday: IsoDate, openMonth: YearMonth | null): Promise<DiaryData> {
+async function loadDiary({ monday, countsRange }: LoadedPeriod): Promise<DiaryData> {
   const range = weekAndMonthRange(monday);
-  const countsRange = getCountsRange(monday, openMonth);
   const [appointments, counts, clients] = await Promise.all([
     listAppointments(range),
     countByDay(countsRange),
@@ -59,7 +59,9 @@ async function Diary({ searchParams }: DiaryPageProps) {
   const serverToday = todayIn(SERVER_TIME_ZONE, new Date());
   const { monday, month } = resolveLocation(params, serverToday);
 
-  return <DiaryScreen serverToday={serverToday} dataPromise={loadDiary(monday, month)} />;
+  const loaded = { monday, countsRange: getCountsRange(monday, month) };
+
+  return <DiaryScreen serverToday={serverToday} loaded={loaded} dataPromise={loadDiary(loaded)} />;
 }
 
 export function DiaryPage({ searchParams }: DiaryPageProps) {

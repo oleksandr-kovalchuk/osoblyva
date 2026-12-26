@@ -100,6 +100,24 @@ test("an expired session cookie does not cause a redirect loop", async ({ page, 
   await expect(page).toHaveURL("/");
 });
 
+test("opening the app extends the sign-in", async ({ page, context, master }) => {
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  // Signed in 30 days ago
+  await db
+    .update(session)
+    .set({ expiresAt: new Date(Date.now() + 60 * DAY_MS) })
+    .where(eq(session.userId, master.userId));
+
+  await page.goto("/");
+
+  await expect
+    .poll(async () => {
+      const cookie = (await context.cookies()).find(({ name }) => name.includes("session_token"));
+      return Math.round(((cookie?.expires ?? 0) * 1000 - Date.now()) / DAY_MS);
+    })
+    .toBe(90);
+});
+
 for (const path of ["/sign-in", "/sign-up"]) {
   test(`${path} is accessible and within the JS budget`, async ({ page }) => {
     await expectInitialJsWithinBudget(page, path);

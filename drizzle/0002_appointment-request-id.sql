@@ -1,0 +1,2 @@
+ALTER TABLE "appointment" ADD COLUMN "request_id" uuid DEFAULT gen_random_uuid() NOT NULL;--> statement-breakpoint
+ALTER TABLE "appointment" ADD CONSTRAINT "appointment_user_id_request_id_key" UNIQUE("user_id","request_id");

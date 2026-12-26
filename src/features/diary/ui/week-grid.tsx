@@ -45,7 +45,7 @@ export function WeekGrid({
   });
 
   return (
-    <ul className={cn(WEEK_GRID_CLASS, "touch-pan-y")} {...swipeHandlers}>
+    <ul className={cn(WEEK_GRID_CLASS, "touch-pan-y touch-pinch-zoom")} {...swipeHandlers}>
       {weekDays(monday).map((date) => (
         <li key={date} className={cn(CELL_CLASS, date === today && "bg-today")}>
           <DayCell

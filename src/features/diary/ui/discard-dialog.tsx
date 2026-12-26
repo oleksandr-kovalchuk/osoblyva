@@ -8,15 +8,23 @@ import {
 } from "@/shared/ui/alert-dialog";
 import { Button } from "@/shared/ui/button";
 
-type DiscardDialogProps = { isOpen: boolean; onDiscard: () => void; onContinue: () => void };
+type DiscardDialogProps = {
+  isOpen: boolean;
+  /** Closing doesn't stop a save that is under way. */
+  isSaving: boolean;
+  onDiscard: () => void;
+  onContinue: () => void;
+};
 
-export function DiscardDialog({ isOpen, onDiscard, onContinue }: DiscardDialogProps) {
+export function DiscardDialog({ isOpen, isSaving, onDiscard, onContinue }: DiscardDialogProps) {
   const continueButton = useRef<HTMLButtonElement>(null);
 
   return (
     <AlertDialog open={isOpen} onOpenChange={(open) => !open && onContinue()}>
       <AlertDialogContent initialFocus={continueButton} className="gap-5 p-6">
-        <AlertDialogTitle className="text-lg font-bold">Закрити без збереження?</AlertDialogTitle>
+        <AlertDialogTitle className="text-lg font-bold">
+          {isSaving ? "Зміни ще зберігаються. Закрити?" : "Закрити без збереження?"}
+        </AlertDialogTitle>
         <div className="grid grid-cols-2 gap-2">
           <Button variant="outline" onClick={onDiscard}>
             Закрити

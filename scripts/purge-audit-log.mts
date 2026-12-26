@@ -1,5 +1,7 @@
 import { purgeAuditLog } from "@/shared/audit/audit-log";
+import { purgeExpiredSessions } from "@/shared/auth/purge-expired-sessions";
 
-const count = await purgeAuditLog(new Date());
-console.log(`Removed audit rows: ${count}`);
+const now = new Date();
+const [auditRows, sessions] = await Promise.all([purgeAuditLog(now), purgeExpiredSessions(now)]);
+console.log(`Removed audit rows: ${auditRows}, ended sessions: ${sessions}`);
 process.exit();

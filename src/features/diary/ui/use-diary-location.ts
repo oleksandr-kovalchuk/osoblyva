@@ -1,17 +1,25 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useQueryStates } from "nuqs";
 import { useEffect, useRef } from "react";
 
-import { startOfWeek, type IsoDate, type YearMonth } from "../lib/calendar";
-import { resolveLocation, type DiaryParams } from "../lib/diary-location";
-import { diaryParsers } from "../lib/diary-params";
+import { monthRange, startOfWeek, type IsoDate, type YearMonth } from "../lib/calendar";
+import type { LoadedPeriod } from "../lib/diary-data";
+import { resolveLocation, type DiaryLocation, type DiaryParams } from "../lib/diary-location";
+import { diaryParsers, loadDiaryParams } from "../lib/diary-params";
+
+function isLoaded({ monday, month }: DiaryLocation, loaded: LoadedPeriod): boolean {
+  if (monday !== loaded.monday) return false;
+  if (!month) return true;
+  const { from, to } = monthRange(month);
+  return from >= loaded.countsRange.from && to <= loaded.countsRange.to;
+}
 
 const NOTHING_OPEN = { day: null, month: null, new: null, edit: null };
 
 /** What the address opens, and the moves between its states; one per screen. */
-export function useDiaryLocation(today: IsoDate, serverToday: IsoDate) {
+export function useDiaryLocation(today: IsoDate, serverToday: IsoDate, loaded: LoadedPeriod) {
   const router = useRouter();
   const [params, setParams] = useQueryStates(diaryParsers, { scroll: false });
   const location = resolveLocation(params, today);
@@ -30,12 +38,20 @@ export function useDiaryLocation(today: IsoDate, serverToday: IsoDate) {
     }
   }, [isServerInOtherWeek, currentWeek, setParams]);
 
+  // "Back" and "Forward" can lead to a week whose load Next dropped when they left it. Not `params`:
+  // they change a moment before the address that Next shows
+  const searchParams = useSearchParams();
+  const search = searchParams.toString();
+  const isAddressLoaded = isLoaded(resolveLocation(loadDiaryParams(searchParams), today), loaded);
+  const isLoadNeeded = !isAddressLoaded && !isServerInOtherWeek;
+  useEffect(() => {
+    if (isLoadNeeded) router.replace(`/?${search}`, { scroll: false });
+  }, [isLoadNeeded, search, router]);
+
   function move(patch: Partial<DiaryParams>, history: "push" | "replace"): string {
     const next = { ...params, ...patch };
-    const { monday, month } = resolveLocation(next, today);
-    // The server is asked only for data that isn't here yet
-    const shallow = monday === location.monday && month === location.month;
-    void setParams(patch, { history, shallow });
+    // A shallow move drops a load under way, so it's only for a week that is already here
+    void setParams(patch, { history, shallow: isLoaded(resolveLocation(next, today), loaded) });
     return JSON.stringify(next);
   }
 

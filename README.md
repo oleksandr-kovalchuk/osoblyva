@@ -16,7 +16,7 @@ A diary for beauty masters: the whole week on one screen, a client written down 
 - `pnpm build`, then `pnpm start`: the production build
 - `pnpm e2e`: browser tests with accessibility and JS size checks, on the production build and a database of their own (`osoblyva_e2e`). First run `pnpm build` and, once per machine, `pnpm exec playwright install chromium`
 - `pnpm user:set-password`: a new password for a master who forgot theirs. The app sends no emails, so there is no other way back in. It asks for the email and the password, and signs the master out everywhere
-- `pnpm audit:purge`: removes security log rows older than 90 days; to be run daily once the app is live
+- `pnpm audit:purge`: removes security log rows older than 90 days and sessions that have ended; to be run daily once the app is live
 
 ## Critical flows
 

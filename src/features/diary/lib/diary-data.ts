@@ -12,6 +12,9 @@ export type DiaryData = {
   clients: KnownClient[];
 };
 
+/** What a page's data was asked for, known before the data arrives. */
+export type LoadedPeriod = Pick<DiaryData, "countsRange"> & { monday: IsoDate };
+
 function isIn({ from, to }: DateRange, date: IsoDate): boolean {
   return date >= from && date <= to;
 }

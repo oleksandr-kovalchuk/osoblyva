@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { eq } from "drizzle-orm";
 import { refresh } from "next/cache";
 import type { headers } from "next/headers";
@@ -25,8 +27,8 @@ beforeEach(() => {
   vi.mocked(refresh).mockClear();
 });
 
-async function create(fields: Partial<typeof input> = {}) {
-  const { data } = await createAppointment({ ...input, ...fields });
+async function create(fields: Partial<typeof input & { requestId: string }> = {}) {
+  const { data } = await createAppointment({ ...input, requestId: randomUUID(), ...fields });
   if (!data) throw new Error("The appointment wasn't created");
   return data.appointment;
 }
@@ -64,6 +66,30 @@ test("changes and deletes an appointment", async () => {
   expect(await readRows(userId)).toEqual([]);
 });
 
+test("a repeated request to create saves one appointment, with the latest values", async () => {
+  const { userId } = await signInMaster();
+  const requestId = randomUUID();
+
+  const first = await create({ requestId });
+  const repeated = await create({ requestId, note: "френч" });
+
+  expect(repeated).toEqual({ ...first, note: "френч" });
+  expect(await readRows(userId)).toMatchObject([{ id: first.id, note: "френч" }]);
+
+  const other = await signInMaster();
+  await create({ requestId, clientName: "Інша" });
+  expect(await readRows(other.userId)).toHaveLength(1);
+  expect(await readRows(userId)).toMatchObject([{ clientName: "Оля" }]);
+});
+
+test("a repeated request to delete succeeds", async () => {
+  await signInMaster();
+  const { id } = await create();
+  await deleteAppointment({ id });
+
+  expect(await deleteAppointment({ id })).toEqual({ data: { appointment: null } });
+});
+
 test("another master's appointment can be neither changed nor deleted", async () => {
   const owner = await signInMaster();
   const { id } = await create();
@@ -73,12 +99,14 @@ test("another master's appointment can be neither changed nor deleted", async ()
   const updated = await updateAppointment({ ...input, id, clientName: "Інша" });
   const deleted = await deleteAppointment({ id });
 
-  expect([updated.serverError, deleted.serverError]).toEqual(["NOT_FOUND", "NOT_FOUND"]);
+  expect(updated.serverError).toBe("NOT_FOUND");
+  // The same answer as for one that is already deleted
+  expect(deleted.data).toEqual({ appointment: null });
   expect(await readRows(owner.userId)).toEqual(before);
 });
 
 test.each([
-  ["createAppointment", () => createAppointment(input)],
+  ["createAppointment", () => createAppointment({ ...input, requestId: ID })],
   ["updateAppointment", () => updateAppointment({ ...input, id: ID })],
   ["deleteAppointment", () => deleteAppointment({ id: ID })],
 ])("%s without a session returns UNAUTHORIZED", async (_name, run) => {
@@ -90,7 +118,7 @@ test.each([
 test("ignores a userId sent by the client", async () => {
   const other = await signInMaster();
   const { userId } = await signInMaster();
-  const forged = { ...input, userId: other.userId };
+  const forged = { ...input, requestId: randomUUID(), userId: other.userId };
 
   await createAppointment(forged);
 
@@ -120,6 +148,7 @@ test("returns an error for each wrong field and saves nothing", async () => {
   const { userId } = await signInMaster();
 
   const { validationErrors } = await createAppointment({
+    requestId: randomUUID(),
     date: "2027-02-30",
     time: "25",
     clientName: " ",
@@ -142,7 +171,11 @@ test("a database error is logged without the client's name, phone or note", asyn
   const log = vi.spyOn(logger, "error").mockReturnValue();
 
   // Postgres refuses the character
-  const result = await createAppointment({ ...input, note: "алергія\u0000" });
+  const result = await createAppointment({
+    ...input,
+    requestId: randomUUID(),
+    note: "алергія\u0000",
+  });
 
   expect(result).toEqual({ serverError: "UNKNOWN" });
   expect(log.mock.calls).toEqual([

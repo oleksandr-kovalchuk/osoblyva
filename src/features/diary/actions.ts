@@ -4,12 +4,12 @@ import { refresh } from "next/cache";
 
 import { NotFoundError, authActionClient } from "@/shared/actions/action-client";
 
-import { appointmentIdSchema, appointmentSchema, appointmentUpdateSchema } from "./schema";
+import { appointmentIdSchema, appointmentUpdateSchema, newAppointmentSchema } from "./schema";
 import { changeAppointment, insertAppointment, removeAppointment } from "./server/appointments";
 
 export const createAppointment = authActionClient
   .metadata({ actionName: "createAppointment" })
-  .inputSchema(appointmentSchema)
+  .inputSchema(newAppointmentSchema)
   .action(async ({ parsedInput, ctx }) => {
     const appointment = await insertAppointment(ctx.userId, parsedInput);
     refresh();
@@ -26,13 +26,15 @@ export const updateAppointment = authActionClient
     return { appointment };
   });
 
-/** Returns what it deleted, so the master can bring it back. */
+/**
+ * Returns what it deleted, so the master can bring it back. Null when there is no such appointment:
+ * the request may be a repeated one, whose first answer was lost.
+ */
 export const deleteAppointment = authActionClient
   .metadata({ actionName: "deleteAppointment" })
   .inputSchema(appointmentIdSchema)
   .action(async ({ parsedInput: { id }, ctx }) => {
     const appointment = await removeAppointment(ctx.userId, id);
-    if (!appointment) throw new NotFoundError("No such appointment");
     refresh();
     return { appointment };
   });
