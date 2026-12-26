@@ -2,12 +2,12 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQueryStates } from "nuqs";
-import { useEffect, useRef } from "react";
+import { startTransition, useEffect, useOptimistic, useRef } from "react";
 
 import { monthRange, startOfWeek, type IsoDate, type YearMonth } from "../lib/calendar";
 import type { LoadedPeriod } from "../lib/diary-data";
 import { resolveLocation, type DiaryLocation, type DiaryParams } from "../lib/diary-location";
-import { diaryParsers, loadDiaryParams } from "../lib/diary-params";
+import { diaryParsers, loadDiaryParams, toDiaryAddress } from "../lib/diary-params";
 
 function isLoaded({ monday, month }: DiaryLocation, loaded: LoadedPeriod): boolean {
   if (monday !== loaded.monday) return false;
@@ -21,7 +21,9 @@ const NOTHING_OPEN = { day: null, month: null, new: null, edit: null };
 /** What the address opens, and the moves between its states; one per screen. */
 export function useDiaryLocation(today: IsoDate, serverToday: IsoDate, loaded: LoadedPeriod) {
   const router = useRouter();
-  const [params, setParams] = useQueryStates(diaryParsers, { scroll: false });
+  const [addressParams, setParams] = useQueryStates(diaryParsers, { scroll: false });
+  // Ahead of the address only while `closeSaved` waits for the router
+  const [params, showParams] = useOptimistic(addressParams);
   const location = resolveLocation(params, today);
   // The addresses that this hook opened over a week, with that week: "Back" closes only those
   const openedOver = useRef(new Map<string, IsoDate>());
@@ -68,8 +70,8 @@ export function useDiaryLocation(today: IsoDate, serverToday: IsoDate, loaded: L
   }
 
   /** Shows another day or month on the same sheet, without a step of its own in history. */
-  function turnTo(patch: Partial<DiaryParams>, sheet = params) {
-    const week = openedOver.current.get(JSON.stringify(sheet));
+  function turnTo(patch: Partial<DiaryParams>) {
+    const week = openedOver.current.get(JSON.stringify(params));
     const address = move(patch, "replace");
     if (week) openedOver.current.set(address, week);
   }
@@ -99,10 +101,18 @@ export function useDiaryLocation(today: IsoDate, serverToday: IsoDate, loaded: L
     if (!location.day || location.day === date) {
       showWeekOf(date);
     } else if (isOpenedHere()) {
-      // First back to the old day's sheet, so that "Back" doesn't find it under the new one
-      const sheet = { ...params, new: null, edit: null };
-      // In a task of its own: nuqs drops the moves made while the browser announces the step back
-      const showDay = () => setTimeout(() => turnTo({ ...NOTHING_OPEN, day: date }, sheet));
+      const week = openedOver.current.get(JSON.stringify({ ...params, new: null, edit: null }));
+      const next = { ...params, ...NOTHING_OPEN, day: date };
+      if (week) openedOver.current.set(JSON.stringify(next), week);
+      const showDay = () => {
+        startTransition(() => {
+          showParams(next);
+          router.replace(toDiaryAddress(next), { scroll: false });
+        });
+      };
+      // First back to the old day's sheet, so that "Back" doesn't find it under the new one. After a
+      // save that step loads the old day anew, so one full move has to follow it: `setParams` makes
+      // two, and on top of an unfinished load the router reloads the page or stops answering
       window.addEventListener("popstate", showDay, { once: true });
       router.back();
     } else {

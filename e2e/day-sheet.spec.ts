@@ -142,6 +142,33 @@ for (const { where, turnWeek, day, week } of [
   }
 }
 
+test("a move to a day in the same week doesn't reload the page", async ({ page, master }) => {
+  await seedAppointment(master.userId, OLIA);
+  await openTuesday(page);
+  // As far as a real server is, so that the step back to the old day is still loading
+  const client = await page.context().newCDPSession(page);
+  await client.send("Network.enable");
+  await client.send("Network.emulateNetworkConditions", {
+    offline: false,
+    latency: 100,
+    downloadThroughput: -1,
+    uploadThroughput: -1,
+  });
+  await page.evaluate(() => document.body.setAttribute("data-not-reloaded", ""));
+
+  await getPanel(page)
+    .getByRole("button", { name: /Оля Бондар/ })
+    .click();
+  await getPanel(page).getByRole("button", { name: "Середа, 13 січня" }).click();
+  await getPanel(page).getByRole("button", { name: "Зберегти" }).click();
+  await expect(getTitle(page, "Середа, 13 січня")).toBeVisible();
+  await expect(getRow(page, "Оля Бондар")).toBeVisible();
+  await page.waitForLoadState("networkidle");
+
+  await expect(page.locator("body[data-not-reloaded]")).toBeAttached();
+  await expect(getRow(page, "Оля Бондар")).toBeVisible();
+});
+
 test("restores a deleted appointment without leaving the sheet", async ({ page, master }) => {
   await seedAppointment(master.userId, OLIA);
   await openTuesday(page);
