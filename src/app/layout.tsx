@@ -1,8 +1,9 @@
+import { cn } from "cn";
 import type { Metadata, Viewport } from "next";
 import { Onest } from "next/font/google";
-import { NuqsAdapter } from "nuqs/adapters/next/app";
 
-import { Toaster } from "@/shared/ui/toast";
+import { env } from "@/env";
+import { Providers } from "@/shared/providers";
 
 import "./globals.css";
 
@@ -12,6 +13,7 @@ const onest = Onest({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(env.BETTER_AUTH_URL),
   title: { default: "Особлива", template: "%s | Особлива" },
   description: "Записник для б'юті-майстрів: увесь тиждень на одному екрані.",
   appleWebApp: { title: "Особлива" },
@@ -27,11 +29,9 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="uk" className={`${onest.variable} h-full antialiased`}>
+    <html lang="uk" className={cn(onest.variable, "h-full antialiased")}>
       <body className="flex min-h-full flex-col">
-        <Toaster>
-          <NuqsAdapter>{children}</NuqsAdapter>
-        </Toaster>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

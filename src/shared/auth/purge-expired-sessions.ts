@@ -1,3 +1,4 @@
+import "server-only";
 import { lt } from "drizzle-orm";
 
 import { db } from "@/shared/db/db";
