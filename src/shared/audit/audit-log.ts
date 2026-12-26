@@ -5,10 +5,13 @@ import { auditLog } from "@/shared/db/schema/audit-log";
 
 const RETENTION_DAYS = 90;
 
+/** The database or a transaction. */
+type Executor = Pick<typeof db, "insert">;
 type AuditEvent = Required<Pick<typeof auditLog.$inferInsert, "userId" | "action" | "ip">>;
 
-export async function recordAuditEvent(event: AuditEvent): Promise<void> {
-  await db.insert(auditLog).values(event);
+// Not "server-only": the scripts load it outside Next
+export async function recordAuditEvent(event: AuditEvent, executor: Executor = db): Promise<void> {
+  await executor.insert(auditLog).values(event);
 }
 
 export async function purgeAuditLog(now: Date): Promise<number> {
