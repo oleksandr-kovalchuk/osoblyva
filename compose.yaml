@@ -1,0 +1,23 @@
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: osoblyva
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      # Over TCP: the first start's temporary server has only the socket
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "osoblyva"]
+      interval: 2s
+      retries: 15
+    configs:
+      - source: e2e-database
+        target: /docker-entrypoint-initdb.d/e2e.sql
+    volumes:
+      - postgres:/var/lib/postgresql
+configs:
+  e2e-database:
+    content: CREATE DATABASE osoblyva_e2e;
+volumes:
+  postgres:
