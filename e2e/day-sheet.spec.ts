@@ -102,6 +102,9 @@ test("returns to the sheet after saving or closing the form", async ({ page, mas
   await expect(getRow(page, "Настя")).toContainText("15:00");
   await expect(getRow(page, "Оля Бондар")).toBeVisible();
 
+  // The message covers the last row for a few seconds, and stays for as long as the mouse is on it
+  await page.mouse.move(0, 0);
+  await expect(page.getByText("Записано: Настя")).toBeHidden({ timeout: 10_000 });
   await getPanel(page).getByRole("button", { name: /Настя/ }).click();
   await getPanel(page).getByRole("button", { name: "Середа, 13 січня" }).click();
   await getPanel(page).getByRole("button", { name: "Зберегти" }).click();
