@@ -1,23 +1,13 @@
-import { gzipSync } from "node:zlib";
-import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 
-const JS_BUDGET_BYTES = 350 * 1024;
+import { seedAppointment, test } from "./fixtures";
+import { expectInitialJsWithinBudget, expectNoAccessibilityViolations } from "./page-checks";
 
-test("the home page has no accessibility violations", async ({ page }) => {
-  await page.goto("/");
+test("the home page is accessible and within the JS budget", async ({ page, master }) => {
+  await seedAppointment(master.userId, { date: "2027-01-12", time: "10:00", clientName: "Оля" });
+
+  await expectInitialJsWithinBudget(page, "/");
+  await expect(page).toHaveURL("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  const { violations } = await new AxeBuilder({ page }).analyze();
-  expect(violations).toEqual([]);
-});
-
-test("the home page's initial JS stays within the budget", async ({ page }) => {
-  const sizes: Promise<number>[] = [];
-  page.on("response", (response) => {
-    if (response.request().resourceType() !== "script") return;
-    sizes.push(response.body().then((body) => gzipSync(body).length));
-  });
-  await page.goto("/", { waitUntil: "networkidle" });
-  const total = (await Promise.all(sizes)).reduce((sum, size) => sum + size, 0);
-  expect(total).toBeLessThanOrEqual(JS_BUDGET_BYTES);
+  await expectNoAccessibilityViolations(page);
 });

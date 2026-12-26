@@ -1,6 +1,5 @@
 {
   "ignoreFiles": [".claude/**"],
-  "ignoreDependencies": ["lucide-react"],
   "ignoreIssues": {
     "src/shared/api/generated/**": ["exports", "types", "files"],
     "src/shared/ui/**": ["exports", "types"]

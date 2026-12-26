@@ -9,7 +9,7 @@ import { db } from "@/shared/db/db";
 import { account, rateLimit, session, user, verification } from "@/shared/db/schema/auth";
 import { logger } from "@/shared/logger";
 
-import { MIN_PASSWORD_LENGTH } from "./password-rules";
+import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "./password-rules";
 
 const MINUTE = 60;
 const HOUR = 60 * MINUTE;
@@ -32,6 +32,7 @@ export const auth = betterAuth({
     // Also makes sign-up answer the same for an existing email
     autoSignIn: false,
     minPasswordLength: MIN_PASSWORD_LENGTH,
+    maxPasswordLength: MAX_PASSWORD_LENGTH,
   },
   session: { expiresIn: SESSION_DAYS * DAY, updateAge: DAY },
   rateLimit: {

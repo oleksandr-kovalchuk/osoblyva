@@ -1,19 +1,19 @@
 import { randomUUID } from "node:crypto";
 
+import { env } from "@/env";
 import { auth } from "@/shared/auth/auth";
 
-const BASE_URL = "http://localhost:3000";
 export const PASSWORD = "Volosh-ka-2027";
 
 type AuthRequest = { path: string; body: Record<string, unknown>; cookie?: string; ip?: string };
 
 export function postAuth({ path, body, cookie, ip = "203.0.113.7" }: AuthRequest) {
   return auth.handler(
-    new Request(`${BASE_URL}/api/auth${path}`, {
+    new Request(`${env.BETTER_AUTH_URL}/api/auth${path}`, {
       method: "POST",
       headers: {
         "content-type": "application/json",
-        origin: BASE_URL,
+        origin: env.BETTER_AUTH_URL,
         "x-forwarded-for": ip,
         ...(cookie && { cookie }),
       },

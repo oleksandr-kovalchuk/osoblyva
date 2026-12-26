@@ -1,0 +1,115 @@
+import { randomUUID } from "node:crypto";
+
+import { expect, type Page } from "@playwright/test";
+import { eq } from "drizzle-orm";
+
+import { replacePassword } from "@/shared/auth/replace-password";
+import { db } from "@/shared/db/db";
+import { appointment } from "@/shared/db/schema/appointment";
+import { session, user } from "@/shared/db/schema/auth";
+import { PASSWORD } from "@/shared/testing/auth-requests";
+
+import { seedAppointment, test } from "./fixtures";
+import { expectInitialJsWithinBudget, expectNoAccessibilityViolations } from "./page-checks";
+
+async function fillCredentials(page: Page, email: string, password: string) {
+  // Visible only: Next keeps the page it navigated from, hidden
+  await page.getByLabel("Пошта").filter({ visible: true }).fill(email);
+  await page.getByLabel("Пароль", { exact: true }).filter({ visible: true }).fill(password);
+}
+
+async function signIn(page: Page, email: string, password: string) {
+  await fillCredentials(page, email, password);
+  await page.getByRole("button", { name: "Увійти" }).click();
+}
+
+test("signs up, signs in and signs out", async ({ page }) => {
+  const email = `${randomUUID()}@example.com`;
+  await page.goto("/");
+  await expect(page).toHaveURL("/sign-in");
+
+  await page.getByRole("link", { name: "Зареєструватися" }).click();
+  await expect(page).toHaveURL("/sign-up");
+  await fillCredentials(page, email, PASSWORD);
+  await page.getByRole("button", { name: "Зареєструватися" }).click();
+
+  await expect(page.getByText("Готово. Тепер увійди.")).toBeVisible();
+  await expect(page).toHaveURL(/\/sign-in/);
+  await signIn(page, email, PASSWORD);
+  await expect(page).toHaveURL("/");
+
+  await page.getByRole("link", { name: "Акаунт" }).click();
+  await expect(page.getByText(email)).toBeVisible();
+  await page.getByRole("button", { name: "Вийти" }).click();
+  await expect(page).toHaveURL("/sign-in");
+  await page.goto("/");
+  await expect(page).toHaveURL("/sign-in");
+});
+
+test("signs in with a replaced password", async ({ page, master }) => {
+  await page.goto("/account");
+  await expect(page.getByText(master.email)).toBeVisible();
+
+  await replacePassword(master.email, "a-new-password");
+
+  await page.goto("/account");
+  await expect(page).toHaveURL("/sign-in");
+  await signIn(page, master.email, "a-new-password");
+  await expect(page).toHaveURL("/");
+});
+
+test("shows one message for a wrong email or password", async ({ page, master }) => {
+  const message = page.getByText("Пошта або пароль не підходять");
+  await page.goto("/sign-in");
+
+  await signIn(page, master.email, "wrong-password");
+  await expect(message).toBeVisible();
+
+  await page.reload();
+  await expect(message).toBeHidden();
+  await signIn(page, `${randomUUID()}@example.com`, master.password);
+  await expect(message).toBeVisible();
+});
+
+test("deletes the account after asking for the password", async ({ page, master }) => {
+  await seedAppointment(master.userId, { date: "2027-01-12", time: "10:00", clientName: "Оля" });
+  await page.goto("/account");
+  await page.getByRole("button", { name: "Видалити акаунт" }).click();
+  const dialog = page.getByRole("alertdialog");
+  await expect(dialog.getByText("Усі записи зникнуть назавжди")).toBeVisible();
+  await expectNoAccessibilityViolations(page);
+
+  await dialog.getByLabel("Пароль", { exact: true }).fill("wrong-password");
+  await dialog.getByRole("button", { name: "Видалити назавжди" }).click();
+  await expect(dialog.getByText("Пароль не підходить")).toBeVisible();
+  expect(await db.$count(user, eq(user.id, master.userId))).toBe(1);
+
+  await dialog.getByLabel("Пароль", { exact: true }).fill(master.password);
+  await dialog.getByRole("button", { name: "Видалити назавжди" }).click();
+  await expect(page).toHaveURL("/sign-in");
+  expect(await db.$count(user, eq(user.id, master.userId))).toBe(0);
+  expect(await db.$count(appointment, eq(appointment.userId, master.userId))).toBe(0);
+});
+
+test("an expired session cookie does not cause a redirect loop", async ({ page, master }) => {
+  await db.delete(session).where(eq(session.userId, master.userId));
+
+  await page.goto("/");
+  await expect(page).toHaveURL("/sign-in");
+  await signIn(page, master.email, master.password);
+  await expect(page).toHaveURL("/");
+});
+
+for (const path of ["/sign-in", "/sign-up"]) {
+  test(`${path} is accessible and within the JS budget`, async ({ page }) => {
+    await expectInitialJsWithinBudget(page, path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expectNoAccessibilityViolations(page);
+  });
+}
+
+test("/account is accessible and within the JS budget", async ({ page, master }) => {
+  await expectInitialJsWithinBudget(page, "/account");
+  await expect(page.getByText(master.email)).toBeVisible();
+  await expectNoAccessibilityViolations(page);
+});

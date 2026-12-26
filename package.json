@@ -21,9 +21,11 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
+    "@hookform/resolvers": "^7.0.29",
     "@t3-oss/env-nextjs": "^0.13.11",
     "better-auth": "^1.7.32",
     "class-variance-authority": "^0.7.1",
+    "client-only": "^0.0.1",
     "cn": "^0.5.2",
     "drizzle-orm": "0.45.4",
     "lucide-react": "^1.96.0",
@@ -32,6 +34,7 @@
     "pino": "^10.4.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-hook-form": "^7.94.0",
     "server-only": "^0.0.1",
     "tw-animate-css": "^1.5.0",
     "zod": "^4.6.7"
@@ -43,6 +46,7 @@
     "@testcontainers/postgresql": "^12.2.3",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
     "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
