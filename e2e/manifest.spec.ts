@@ -19,7 +19,7 @@ test("the manifest makes the app installable", async ({ page, request }) => {
   const response = await request.get("/manifest.webmanifest");
   const manifest = await response.json();
   expect(manifest).toMatchObject({
-    name: "Особлива",
+    name: "Osoblyva",
     lang: "uk",
     display: "standalone",
     start_url: "/",

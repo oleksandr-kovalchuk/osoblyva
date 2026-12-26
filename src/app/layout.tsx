@@ -14,9 +14,9 @@ const onest = Onest({
 
 export const metadata: Metadata = {
   metadataBase: new URL(env.BETTER_AUTH_URL),
-  title: { default: "Особлива", template: "%s | Особлива" },
+  title: { default: "Osoblyva", template: "%s | Osoblyva" },
   description: "Записник для б'юті-майстрів: увесь тиждень на одному екрані.",
-  appleWebApp: { title: "Особлива" },
+  appleWebApp: { title: "Osoblyva" },
 };
 
 export const viewport: Viewport = {
