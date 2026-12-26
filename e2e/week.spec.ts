@@ -115,6 +115,7 @@ for (const [action, act] of [
 
     await page.getByRole("button", { name: "Наступний тиждень" }).click();
     await expect(getWeekTitle(page, "1–7 лютого")).toBeVisible();
+    await expect(page).toHaveURL(/week=2027-02-01/);
     await act(page);
 
     await expect(page.getByText("Аня").first()).toBeAttached();

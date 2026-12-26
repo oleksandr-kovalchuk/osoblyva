@@ -16,18 +16,25 @@ const OLIA = {
 };
 const SVITLANA = { date: "2027-01-12", time: "11:00", clientName: "Світлана" };
 
+/** Without the form, which closes while the sheet opens and has the same title. */
+function getSheet(page: Page) {
+  return getPanel(page).filter({ has: page.getByRole("button", { name: "Закрити день" }) });
+}
+
 function getTitle(page: Page, title: string) {
-  return getPanel(page).getByRole("heading", { name: title, exact: true });
+  return getSheet(page).getByRole("heading", { name: title, exact: true });
 }
 
 function getRow(page: Page, client: string) {
-  return getPanel(page).getByRole("listitem").filter({ hasText: client });
+  return getSheet(page).getByRole("listitem").filter({ hasText: client });
 }
 
 async function openTuesday(page: Page) {
   await page.goto(WEEK);
   await getDay(page, "Вівторок, 12 січня").click();
   await expect(getTitle(page, "Вівторок, 12 січня")).toBeVisible();
+  // The address follows the screen a moment later, and "Back" needs it
+  await expect(page).toHaveURL(/day=2027-01-12/);
 }
 
 test.beforeEach(async ({ page }) => {
@@ -55,7 +62,7 @@ test("shows the full note, the phone and a call link", async ({ page, master }) 
 test("a free day opens the form instead of the sheet", async ({ page, master: _master }) => {
   await page.goto(WEEK);
   await getDay(page, "Четвер, 14 січня, вільний день").click();
-  await expect(getTitle(page, "Четвер, 14 січня")).toBeVisible();
+  await expect(getPanel(page).getByRole("heading", { name: "Четвер, 14 січня" })).toBeVisible();
   await expect(getPanel(page).getByLabel("Час")).toBeVisible();
   await expect(page).toHaveURL(`${WEEK}&new=2027-01-14`);
 });
@@ -132,12 +139,12 @@ for (const { where, turnWeek, day, week } of [
 
       if (isClosedFirst) {
         await page.keyboard.press("Escape");
-        await expect(panel).toBeHidden();
+        await expect(panel).toHaveCount(0);
         await expect(getWeekTitle(page, week)).toBeVisible();
       }
       await page.goBack();
 
-      await expect(panel).toBeHidden();
+      await expect(panel).toHaveCount(0);
       // Closing a day of the week it was opened over is itself a step back, out of the diary
       if (isClosedFirst && !turnWeek) await expect(page).not.toHaveURL(/day=/);
       else await expect(page).toHaveURL(WEEK);
