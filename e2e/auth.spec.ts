@@ -95,19 +95,38 @@ for (const { path, button } of [
   { path: "/sign-in", button: "Увійти" },
   { path: "/sign-up", button: "Зареєструватися" },
 ]) {
-  test(`${path} sent before the page's code loads keeps the password out of the address`, async ({
+  test(`${path} waits for the page's code and keeps what is typed before it`, async ({ page }) => {
+    // A slow phone: the form is on the screen, its code isn't there yet
+    const code = Promise.withResolvers<void>();
+    await page.route("**/_next/static/**/*.js", async (route) => {
+      await code.promise;
+      await route.continue();
+    });
+    await page.goto(path, { waitUntil: "commit" });
+    const submit = page.getByRole("button", { name: button });
+    const password = page.getByLabel("Пароль", { exact: true });
+
+    await fillCredentials(page, "olia@example.com", PASSWORD);
+    await expect(submit).toBeDisabled();
+    await password.press("Enter");
+    code.resolve();
+
+    await expect(submit).toBeEnabled();
+    await expect(page.getByLabel("Пошта")).toHaveValue("olia@example.com");
+    await expect(password).toHaveValue(PASSWORD);
+  });
+
+  test(`${path} sent by a password manager too early keeps the password out of the address`, async ({
     page,
   }) => {
-    // A slow phone: the form is on the screen, its code isn't there yet
     await page.route("**/_next/static/**/*.js", (route) => route.abort());
     await page.goto(path);
 
     await fillCredentials(page, "olia@example.com", PASSWORD);
     const sent = page.waitForRequest((request) => request.isNavigationRequest());
-    await page.getByRole("button", { name: button }).click();
+    await page.locator("form").evaluate((form: HTMLFormElement) => form.requestSubmit());
 
     expect((await sent).url()).not.toContain(PASSWORD);
-    await expect(page.getByRole("button", { name: button })).toBeVisible();
   });
 }
 

@@ -4,13 +4,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
 import { authClient } from "@/shared/auth/auth-client";
-import { Button } from "@/shared/ui/button";
 import { FieldError } from "@/shared/ui/field";
 
 import { EmailField } from "./email-field";
 import { getAuthError } from "./get-auth-error";
 import { PasswordField } from "./password-field";
 import { signInSchema } from "./schema";
+import { SubmitButton } from "./submit-button";
 
 export function SignInForm() {
   const {
@@ -30,7 +30,8 @@ export function SignInForm() {
   });
 
   return (
-    // "post": sent before the page's code loads, the form must not put the password in the address
+    // "post": a password manager can send the form before the page's code loads, and the password must
+    // not get into the address
     <form method="post" noValidate onSubmit={handleValidSubmit} className="flex flex-col gap-5">
       <EmailField {...register("email")} error={errors.email?.message} />
       <PasswordField
@@ -39,9 +40,7 @@ export function SignInForm() {
         error={errors.password?.message}
       />
       <FieldError>{errors.root?.message}</FieldError>
-      <Button type="submit" size="lg" disabled={isSubmitting} focusableWhenDisabled>
-        Увійти
-      </Button>
+      <SubmitButton isSubmitting={isSubmitting}>Увійти</SubmitButton>
     </form>
   );
 }
