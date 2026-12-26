@@ -19,7 +19,7 @@ A diary for beauty masters: the whole week on one screen, a client written down 
 
 ## Production
 
-The app runs on Vercel and its database on Neon, both in Frankfurt. The database belongs to the Vercel account: removing the Neon integration there deletes it with all its data.
+The app runs on Vercel, at https://osoblyva-app.vercel.app, and its database on Neon, both in Frankfurt. The database belongs to the Vercel account: removing the Neon integration there deletes it with all its data.
 
 - A push to `main` starts the checks on GitHub and a build on Vercel, which first applies the migrations. The new version reaches the site once the checks have passed.
 - The migrations don't wait for the checks, so each one has to work with the previous version of the code too.
