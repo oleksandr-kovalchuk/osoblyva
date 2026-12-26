@@ -104,6 +104,13 @@
   color-scheme: light;
 }
 
+/* Unlayered to win over Tailwind's theme */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --animate-pulse: none;
+  }
+}
+
 /* Unlayered to win over shadcn's classes */
 [aria-invalid="true"]:focus-visible,
 [data-slot="button"]:focus-visible {
