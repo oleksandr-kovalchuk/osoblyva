@@ -9,7 +9,8 @@ const nailVariants = cva("nail", {
   variants: {
     size: {
       mini: "nail-mini",
-      full: "grid h-11 w-9 place-items-center pt-1 text-[0.9375rem] font-semibold",
+      compact: "grid h-9.5 w-7.5 place-items-center pt-1 text-sm font-semibold",
+      full: "grid h-11 w-9 place-items-center pt-1 text-md font-semibold",
     },
     state: {
       plain: "",
@@ -18,7 +19,7 @@ const nailVariants = cva("nail", {
   },
   compoundVariants: [
     {
-      size: "full",
+      size: ["compact", "full"],
       state: "selected",
       // The light on the polish
       class:

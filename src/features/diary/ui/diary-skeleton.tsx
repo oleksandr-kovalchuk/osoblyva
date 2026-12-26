@@ -1,20 +1,24 @@
+import { cn } from "cn";
+
+import { WEEK_CELL_CLASS, WEEK_GRID_CLASS } from "./week-layout";
+
 const CELLS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun", "month"];
 
 /** The frame of the week's screen, before the week itself is known. */
 export function DiarySkeleton() {
   return (
-    <div className="flex min-h-dvh flex-col" aria-hidden>
+    <div className="flex min-h-dvh flex-col lg:h-dvh" aria-hidden>
       <div className="flex min-h-16 items-center px-4">
         <div className="h-5 w-32 animate-pulse rounded-sm bg-muted" />
       </div>
-      <div className="grid flex-1 grid-flow-col grid-cols-2 grid-rows-[repeat(4,minmax(7rem,1fr))] border-t">
+      <div className={WEEK_GRID_CLASS}>
         {CELLS.map((cell) => (
-          <div key={cell} className="border-b pt-2.5 pl-3 nth-[-n+4]:border-e nth-[4n]:border-b-0">
+          <div key={cell} className={cn(WEEK_CELL_CLASS, "ps-3 pt-2.5")}>
             <div className="size-6 animate-pulse rounded-sm bg-muted" />
           </div>
         ))}
       </div>
-      <div className="h-23 border-t" />
+      <div className="h-23 border-t lg:hidden" />
     </div>
   );
 }

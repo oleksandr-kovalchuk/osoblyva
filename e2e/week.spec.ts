@@ -107,7 +107,9 @@ test("marks today by the device clock, not the server's", async ({ page, master:
   await page.goto("/");
 
   await expect(getDay(page, "Вівторок, 12 січня")).toContainText("сьогодні");
-  await expect(page.getByText("сьогодні", { exact: true })).toHaveCount(1);
+  await expect(page.getByText("сьогодні", { exact: true }).filter({ visible: true })).toHaveCount(
+    1,
+  );
 });
 
 test("moves «сьогодні» when the app is reopened the next day", async ({

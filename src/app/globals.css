@@ -28,6 +28,8 @@
   --color-nail-empty: var(--nail-empty);
   --color-nail-fill: var(--nail-fill);
   --color-today: var(--today);
+  --text-md: 0.9375rem;
+  --text-md--line-height: 1.4;
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);

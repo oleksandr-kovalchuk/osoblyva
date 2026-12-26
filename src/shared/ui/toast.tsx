@@ -64,7 +64,7 @@ function ToastTitle({ className, ...props }: ToastPrimitive.Title.Props) {
   return (
     <ToastPrimitive.Title
       data-slot="toast-title"
-      className={cn("text-[0.9375rem] leading-snug", className)}
+      className={cn("text-md leading-snug", className)}
       {...props}
     />
   );

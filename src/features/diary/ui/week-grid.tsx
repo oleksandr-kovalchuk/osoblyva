@@ -5,12 +5,15 @@ import { cn } from "cn";
 import { addDays, weekDays, type IsoDate, type YearMonth } from "../lib/calendar";
 import { readDay, type DiaryData } from "../lib/diary-data";
 import { DayCell } from "./day-cell";
+import { DayColumn } from "./day-column";
+import { MonthColumn } from "./month-column";
 import { MonthTile } from "./month-tile";
 import { useSwipe } from "./use-swipe";
+import { WEEK_CELL_CLASS, WEEK_GRID_CLASS } from "./week-layout";
 
 const WEEK_DAYS = 7;
-// Its content is absolute, so a long day doesn't stretch the row
-const CELL = "relative border-b nth-[4n]:border-b-0 nth-[-n+4]:border-e";
+// The content is absolute, so a long day doesn't stretch the row
+const CELL_CLASS = cn(WEEK_CELL_CLASS, "relative");
 
 type WeekGridProps = {
   monday: IsoDate;
@@ -21,6 +24,8 @@ type WeekGridProps = {
   onOpenDay: (date: IsoDate) => void;
   onOpenNew: (date: IsoDate) => void;
   onOpenMonth: (month: YearMonth) => void;
+  onEdit: (id: string) => void;
+  onSelectDay: (date: IsoDate) => void;
 };
 
 export function WeekGrid({
@@ -31,6 +36,8 @@ export function WeekGrid({
   onOpenDay,
   onOpenNew,
   onOpenMonth,
+  onEdit,
+  onSelectDay,
 }: WeekGridProps) {
   const swipeHandlers = useSwipe({
     onSwipeLeft: () => onGoToWeek(addDays(monday, WEEK_DAYS)),
@@ -38,12 +45,9 @@ export function WeekGrid({
   });
 
   return (
-    <ul
-      className="grid flex-1 touch-pan-y grid-flow-col grid-cols-2 grid-rows-[repeat(4,minmax(7rem,1fr))] border-t"
-      {...swipeHandlers}
-    >
+    <ul className={cn(WEEK_GRID_CLASS, "touch-pan-y")} {...swipeHandlers}>
       {weekDays(monday).map((date) => (
-        <li key={date} className={cn(CELL, date === today && "bg-today")}>
+        <li key={date} className={cn(CELL_CLASS, date === today && "bg-today")}>
           <DayCell
             date={date}
             isToday={date === today}
@@ -51,10 +55,18 @@ export function WeekGrid({
             onOpenDay={onOpenDay}
             onOpenNew={onOpenNew}
           />
+          <DayColumn
+            date={date}
+            isToday={date === today}
+            appointments={readDay(data, date)}
+            onEdit={onEdit}
+            onAdd={onOpenNew}
+          />
         </li>
       ))}
-      <li className={CELL}>
+      <li className={CELL_CLASS}>
         <MonthTile monday={monday} data={data} onOpenMonth={onOpenMonth} />
+        <MonthColumn monday={monday} today={today} data={data} onSelectDay={onSelectDay} />
       </li>
     </ul>
   );

@@ -12,6 +12,7 @@ import { formatDayMonth, formatDayTitle } from "../lib/format";
 import type { Appointment } from "../server/appointments";
 import { AppointmentRow } from "./appointment-row";
 import { SheetHeader } from "./sheet-header";
+import { useIsDesktop } from "./use-is-desktop";
 
 const DAY_LABELS = {
   close: "Закрити день",
@@ -52,11 +53,12 @@ function DayList({ appointments, onEdit }: DayListProps) {
 
 export function DaySheet({ date, data, onChangeDay, onEdit, onAdd, onClose }: DaySheetProps) {
   // The day stays on the sheet while it slides away
+  const isDesktop = useIsDesktop();
   const [shownDate, setShownDate] = useState(date);
   if (date && date !== shownDate) setShownDate(date);
 
   return (
-    <Dialog open={!!date} onOpenChange={(open) => !open && onClose()}>
+    <Dialog open={!!date && !isDesktop} onOpenChange={(open) => !open && onClose()}>
       {shownDate && (
         <DialogContent className="overflow-hidden">
           <SheetHeader

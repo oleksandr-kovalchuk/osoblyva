@@ -13,6 +13,7 @@ import { formatCount, formatDayNumber, formatDayTitle, formatWeekday } from "../
 import { Nail } from "./nail";
 
 type MonthCalendarProps = {
+  size?: "compact" | "full";
   month: YearMonth;
   /** The open week. */
   monday: IsoDate;
@@ -21,7 +22,14 @@ type MonthCalendarProps = {
   onSelect: (date: IsoDate) => void;
 };
 
-export function MonthCalendar({ month, monday, today, data, onSelect }: MonthCalendarProps) {
+export function MonthCalendar({
+  size = "full",
+  month,
+  monday,
+  today,
+  data,
+  onSelect,
+}: MonthCalendarProps) {
   return (
     <div className="grid grid-cols-7 gap-y-1">
       {weekDays(monday).map((date) => (
@@ -45,7 +53,11 @@ export function MonthCalendar({ month, monday, today, data, onSelect }: MonthCal
               {count === null ? title : `${title}, ${formatCount(count)}`}
             </span>
             <span aria-hidden className={cn(count === null && "animate-pulse")}>
-              <Nail count={count ?? 0} state={startOfWeek(date) === monday ? "selected" : "plain"}>
+              <Nail
+                size={size}
+                count={count ?? 0}
+                state={startOfWeek(date) === monday ? "selected" : "plain"}
+              >
                 {formatDayNumber(date)}
               </Nail>
             </span>

@@ -29,6 +29,8 @@ function Week({ today, location, data }: DiaryProps & { data: DiaryData | null }
       onOpenDay={location.openDay}
       onOpenNew={location.openNew}
       onOpenMonth={location.openMonth}
+      onEdit={location.openEdit}
+      onSelectDay={location.showWeekOf}
     />
   );
 }
@@ -79,21 +81,21 @@ export function DiaryScreen({ serverToday, dataPromise }: DiaryScreenProps) {
   useRefreshOnReturn();
   const { monday, goToWeek, openNew } = location;
 
+  function handleAdd() {
+    openNew(monday === startOfWeek(today) ? today : monday);
+  }
+
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex min-h-dvh flex-col lg:h-dvh lg:min-h-150">
       <SkipLink mainId="week" />
-      <WeekHeader monday={monday} today={today} onGoToWeek={goToWeek} />
+      <WeekHeader monday={monday} today={today} onGoToWeek={goToWeek} onAdd={handleAdd} />
       <OfflineBanner />
-      <main id="week" tabIndex={-1} className="flex flex-1 flex-col outline-none">
+      <main id="week" tabIndex={-1} className="flex flex-1 flex-col outline-none lg:min-h-0">
         <Suspense fallback={<Week today={today} location={location} data={null} />}>
           <LoadedDiary today={today} location={location} dataPromise={dataPromise} />
         </Suspense>
-        <div className="sticky bottom-0 border-t bg-background px-4 pt-2.5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-          <Button
-            size="lg"
-            className="w-full"
-            onClick={() => openNew(monday === startOfWeek(today) ? today : monday)}
-          >
+        <div className="sticky bottom-0 border-t bg-background px-4 pt-2.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] lg:hidden">
+          <Button size="lg" className="w-full" onClick={handleAdd}>
             <PlusIcon aria-hidden data-icon="inline-start" />
             Записати
           </Button>

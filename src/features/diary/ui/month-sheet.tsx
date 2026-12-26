@@ -9,6 +9,7 @@ import type { DiaryData } from "../lib/diary-data";
 import { formatMonth } from "../lib/format";
 import { MonthCalendar } from "./month-calendar";
 import { SheetHeader } from "./sheet-header";
+import { useIsDesktop } from "./use-is-desktop";
 
 const MONTH_LABELS = {
   close: "Закрити календар",
@@ -37,11 +38,12 @@ export function MonthSheet({
   onClose,
 }: MonthSheetProps) {
   // The month stays on the sheet while it slides away
+  const isDesktop = useIsDesktop();
   const [shownMonth, setShownMonth] = useState(month);
   if (month && month !== shownMonth) setShownMonth(month);
 
   return (
-    <Dialog open={!!month} onOpenChange={(open) => !open && onClose()}>
+    <Dialog open={!!month && !isDesktop} onOpenChange={(open) => !open && onClose()}>
       {shownMonth && (
         <DialogContent>
           <SheetHeader

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeftIcon, ChevronRightIcon, UserRoundIcon } from "lucide-react";
+import { ChevronLeftIcon, ChevronRightIcon, PlusIcon, UserRoundIcon } from "lucide-react";
 import Link from "next/link";
 
 import { Button, buttonVariants } from "@/shared/ui/button";
@@ -14,21 +14,22 @@ type WeekHeaderProps = {
   monday: IsoDate;
   today: IsoDate;
   onGoToWeek: (monday: IsoDate) => void;
+  onAdd: () => void;
 };
 
-export function WeekHeader({ monday, today, onGoToWeek }: WeekHeaderProps) {
+export function WeekHeader({ monday, today, onGoToWeek, onAdd }: WeekHeaderProps) {
   const currentWeek = startOfWeek(today);
 
   return (
-    <header className="flex min-h-16 items-center ps-4 pe-1 pt-[env(safe-area-inset-top)]">
+    <header className="flex min-h-16 items-center ps-4 pe-1 pt-[env(safe-area-inset-top)] lg:min-h-19 lg:pe-3">
       <h1
         aria-live="polite"
-        className="me-auto text-xl leading-tight font-bold tracking-tight text-balance"
+        className="me-auto text-xl leading-tight font-bold tracking-tight text-balance lg:me-3 lg:min-w-60 lg:text-2xl"
       >
         {formatWeekRange(monday)}
       </h1>
       {monday !== currentWeek && (
-        <Button variant="ghost" className="px-2" onClick={() => onGoToWeek(currentWeek)}>
+        <Button variant="ghost" className="px-2 lg:order-1" onClick={() => onGoToWeek(currentWeek)}>
           Сьогодні
         </Button>
       )}
@@ -48,10 +49,14 @@ export function WeekHeader({ monday, today, onGoToWeek }: WeekHeaderProps) {
       >
         <ChevronRightIcon aria-hidden />
       </Button>
+      <Button className="ms-auto me-2 hidden lg:order-1 lg:flex" onClick={onAdd}>
+        <PlusIcon aria-hidden data-icon="inline-start" />
+        Записати
+      </Button>
       <Link
         href="/account"
         aria-label="Акаунт"
-        className={buttonVariants({ variant: "ghost", size: "icon" })}
+        className={buttonVariants({ variant: "ghost", size: "icon", className: "lg:order-1" })}
       >
         <UserRoundIcon aria-hidden />
       </Link>
