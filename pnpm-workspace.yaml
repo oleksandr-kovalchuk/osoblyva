@@ -1,0 +1,21 @@
+allowBuilds:
+  sharp: false
+  unrs-resolver: false
+  lefthook: true
+  esbuild: false
+  "@parcel/watcher": false
+  "@swc/core": false
+  cbor-extract: false
+  core-js: false
+  ssh2: false
+  cpu-features: false
+  protobufjs: false
+  workerd: false
+trustPolicy: no-downgrade
+minimumReleaseAge: 1440
+minimumReleaseAgeExcludePrune: true
+trustPolicyExcludePrune: true
+trustPolicyIgnoreAfter: 10080
+audit:
+  ignore: []
+  ignorePrune: true

@@ -1,0 +1,229 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Read(.env*)",
+      "Read(!.env.example)",
+      "Read(*.pem)",
+      "Read(*.key)",
+      "Read(*.p8)",
+      "Read(*.p12)",
+      "Read(*.jks)",
+      "Read(*.keystore)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.config/gcloud/**)",
+      "Read(~/.azure/**)",
+      "Read(~/.gnupg/**)",
+      "Bash(git push *--force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * -f*)",
+      "Bash(git push *+*)",
+      "Bash(* --no-verify*)",
+      "Bash(git commit -n*)",
+      "Bash(git commit * -n*)",
+      "Bash(npm install *)",
+      "Bash(npm i *)",
+      "Bash(npm add *)",
+      "Bash(npm ci *)",
+      "Bash(npm install-test *)",
+      "Bash(npm it *)",
+      "Bash(npm update *)",
+      "Bash(npm up *)",
+      "Bash(npm upgrade *)",
+      "Bash(npm uninstall *)",
+      "Bash(npm remove *)",
+      "Bash(npm rm *)",
+      "Bash(npm un *)",
+      "Bash(pnpm install-test *)",
+      "Bash(pnpm it *)",
+      "Bash(pn *)",
+      "Bash(npx expo install *)"
+    ],
+    "ask": [
+      "Bash(rm -rf *)",
+      "Bash(rm -fr *)",
+      "Edit(package.json)",
+      "Edit(pnpm-workspace.yaml)",
+      "Bash(pnpm approve-builds *)",
+      "Bash(pnpm approve *)",
+      "Bash(pnpm permissions approve *)",
+      "Bash(pnpm add *)",
+      "Bash(pnpm * add *)",
+      "Bash(pnpm install *)",
+      "Bash(pnpm i *)",
+      "Bash(pnpm * install *)",
+      "Bash(pnpm * i *)",
+      "Bash(pnpm * install)",
+      "Bash(pnpm * i)",
+      "Bash(pnpm update *)",
+      "Bash(pnpm up *)",
+      "Bash(pnpm upgrade *)",
+      "Bash(pnpm * update *)",
+      "Bash(pnpm * up *)",
+      "Bash(pnpm * upgrade *)",
+      "Bash(pnpm * update)",
+      "Bash(pnpm * up)",
+      "Bash(pnpm * upgrade)",
+      "Bash(pnpm with *)",
+      "Bash(pnpm dedupe *)",
+      "Bash(pnpm link *)",
+      "Bash(pnpm ln *)",
+      "Bash(pnpm audit *--fix*)",
+      "Bash(pnpm audit *--ignore*)",
+      "Bash(pnpm config set *)",
+      "Bash(pnpm config delete *)",
+      "Bash(pnpm c set *)",
+      "Bash(pnpm c delete *)",
+      "Bash(pnpm set *)",
+      "Bash(pnpm pkg *)",
+      "Bash(pnpm set-script *)",
+      "Bash(pnpm ss *)",
+      "Bash(pnpm self-update *)",
+      "Bash(pnpm runtime set *)",
+      "Bash(pnpm rt set *)"
+    ],
+    "allow": [
+      "Bash(pnpm typecheck *)",
+      "Bash(pnpm lint *)",
+      "Bash(pnpm format *)",
+      "Bash(pnpm test *)",
+      "Bash(pnpm unused *)",
+      "Bash(pnpm build *)"
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "excludedCommands": [
+      "docker compose *",
+      "gh *",
+      "pnpm dlx github:peppernode/dev-standards *",
+      "pnpm dlx shadcn@latest *",
+      "pnpm dlx @nestjs/cli@12 *",
+      "pnpm standards *",
+      "pnpm add *",
+      "pnpm * add *",
+      "pnpm install *",
+      "pnpm i *",
+      "pnpm * install *",
+      "pnpm * i *",
+      "pnpm * install",
+      "pnpm * i",
+      "pnpm ci *",
+      "pnpm ic *",
+      "pnpm clean-install *",
+      "pnpm install-clean *",
+      "pnpm update *",
+      "pnpm up *",
+      "pnpm upgrade *",
+      "pnpm * update *",
+      "pnpm * up *",
+      "pnpm * upgrade *",
+      "pnpm * update",
+      "pnpm * up",
+      "pnpm * upgrade",
+      "pnpm with *",
+      "pnpm dedupe *",
+      "pnpm link *",
+      "pnpm ln *",
+      "pnpm self-update *",
+      "pnpm runtime set *",
+      "pnpm rt set *",
+      "pnpm approve-builds *",
+      "pnpm approve *",
+      "pnpm permissions approve *",
+      "pnpm test*"
+    ]
+  },
+  "plansDirectory": "docs/plans",
+  "enabledPlugins": {
+    "dev-standards@peppernode": true,
+    "typescript-lsp@claude-plugins-official": true,
+    "security-guidance@claude-plugins-official": true
+  },
+  "extraKnownMarketplaces": {
+    "peppernode": {
+      "source": {
+        "source": "github",
+        "repo": "peppernode/dev-standards"
+      },
+      "autoUpdate": true
+    }
+  },
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/standards/checks.mjs",
+              "start"
+            ],
+            "timeout": 60
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/standards/format.mjs"
+            ],
+            "timeout": 30
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|NotebookEdit|Bash|PowerShell|Agent|Workflow",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/standards/checks.mjs",
+              "tool"
+            ],
+            "async": true
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "Edit|Write|NotebookEdit|Bash|PowerShell|Agent|Workflow",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/standards/checks.mjs",
+              "tool"
+            ],
+            "async": true
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/standards/checks.mjs",
+              "stop"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

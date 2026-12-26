@@ -1,0 +1,267 @@
+{
+  "$schema": "../../versions.schema.json",
+  "stack": "nextjs",
+  "packages": {
+    "node": {
+      "range": "^26.15.0",
+      "reason": "Node 26 is the Active LTS line (production.md: LTS only); 26.15.0 fixes four high CVEs in http2, TLS and crypto",
+      "source": "https://nodejs.org/en/blog/vulnerability/december-2026-security-releases",
+      "verified": "2026-12-10"
+    },
+    "next": {
+      "range": ">=16.5.2 <17",
+      "reason": "16.5.2 fixes five high advisories published only in Next.js's repository, so pnpm audit misses them, such as GHSA-7v27-pfr2-q832 (denial of service in image optimization) and GHSA-rq6j-fh97-5944 (Server Action encryption keys exposed through an unsafe distDir)",
+      "source": "https://github.com/vercel/next.js/security/advisories/GHSA-7v27-pfr2-q832",
+      "verified": "2026-12-17",
+      "watch": {
+        "note": "On each minor, check whether experimental.turbopackRustReactCompiler and experimental.exposeTestingApiInProductionBuild became stable; the second lets @next/playwright's instant() check a production build in CI"
+      }
+    },
+    "react": {
+      "range": "^19.3.0",
+      "reason": "Stable ViewTransition, used by the styling rules",
+      "source": "https://react.dev/blog",
+      "verified": "2026-10-27"
+    },
+    "react-dom": {
+      "range": "^19.3.0",
+      "reason": "Same version as react",
+      "source": "https://react.dev/blog",
+      "verified": "2026-10-27"
+    },
+    "typescript": {
+      "range": "^7.0.0",
+      "reason": "The rules assume TS 7: its defaults (strict on, no baseUrl), and next build type-checks through the tsc CLI since Next 16.3",
+      "source": "https://www.npmjs.com/package/typescript",
+      "verified": "2026-12-22",
+      "watch": {
+        "note": "A typescript-eslint release whose typescript peer range includes 7.x (on 2026-12-22, 8.77.0 still stops below 6.1, though TS 7.1, stable since 2026-12-17, adds the programmatic API): typescript-eslint and other API-based tools can then move to TS 7. Once no stack is on TS 6: replace typescript-lsp and the global typescript-language-server and typescript@6 (plugin.json, settings.json, USAGE.md, tooling/claude-code/stack.md) with an lspServers entry in plugin.json that starts the project's own TS 7 (tsc --lsp --stdio, which Claude Code starts from PATH), once it pushes diagnostics after an edit (7.0.2's doesn't)"
+      }
+    },
+    "pnpm": {
+      "range": "^12.25.0",
+      "reason": "12.25.0 refuses a tarball, git or directory dependency with an invalid package name, which could pass for a registry package in the lockfile and allowBuilds; earlier 12.x releases fixed other security bugs without GitHub advisories",
+      "source": "https://github.com/pnpm/pnpm/releases/tag/v12.25.0",
+      "verified": "2026-12-01"
+    },
+    "tailwindcss": {
+      "range": "^4.3.4",
+      "reason": "4.3.4 makes @tailwindcss/turbopack rebuild when the input CSS changes, while create-next-app pins 4.3.3, whose next dev serves the CSS of the previous edit",
+      "source": "https://github.com/tailwindlabs/tailwindcss/releases/tag/v4.3.4",
+      "verified": "2026-12-21"
+    },
+    "@tailwindcss/turbopack": {
+      "range": "^4.3.4",
+      "reason": "4.3.4 makes it rebuild when the input CSS changes, while create-next-app pins 4.3.3, whose next dev serves the CSS of the previous edit",
+      "source": "https://github.com/tailwindlabs/tailwindcss/releases/tag/v4.3.4",
+      "verified": "2026-12-21"
+    },
+    "react-hook-form": {
+      "range": "^7",
+      "reason": "v8 adds React Compiler support but is still in beta",
+      "source": "https://www.npmjs.com/package/react-hook-form",
+      "verified": "2026-10-27",
+      "watch": {
+        "note": "React Hook Form 8 stable release: re-evaluate"
+      }
+    },
+    "zod": {
+      "range": "^4.6.6",
+      "reason": "Earlier versions are affected by known GitHub advisories (worst: high)",
+      "source": "https://github.com/advisories?query=zod",
+      "verified": "2026-10-27"
+    },
+    "next-safe-action": {
+      "range": "^8.1.10",
+      "reason": "@next-safe-action/adapter-react-hook-form, which stack.md pairs it with, needs 8.1.10 or later",
+      "source": "https://www.npmjs.com/package/@next-safe-action/adapter-react-hook-form",
+      "verified": "2026-11-28"
+    },
+    "next-intl": {
+      "range": "^4.17.5",
+      "reason": "4.17.5 fixes GHSA-j99w-3q5v-q2cw and GHSA-c642-j4jg-pf7h (medium, pathname checks in the proxy bypassed) and GHSA-j58q-rphr-6j2w (medium, open redirect), published only in next-intl's repository, so pnpm audit misses them",
+      "source": "https://github.com/amannn/next-intl/security/advisories/GHSA-j99w-3q5v-q2cw",
+      "verified": "2026-12-24"
+    },
+    "orval": {
+      "range": "^8.53.0",
+      "reason": "8.53.0 fixes GHSA-58mc-22m2-xq2p (critical, code execution through a document's x-orval-property-overrides in the Zod generator), the latest of Orval's advisories in which an OpenAPI document injects code into the generated client; most are published only in its repository, so pnpm audit misses them",
+      "source": "https://github.com/orval-labs/orval/security/advisories/GHSA-58mc-22m2-xq2p",
+      "verified": "2026-12-12"
+    },
+    "@faker-js/faker": {
+      "range": "^10.5.0",
+      "reason": "10.5.0 fixes GHSA-qxc2-j82w-r537 (high): helpers.fake can be exploited into arbitrary code execution",
+      "source": "https://github.com/advisories/GHSA-qxc2-j82w-r537",
+      "verified": "2026-10-27"
+    },
+    "postgresql": {
+      "range": ">=18",
+      "reason": "The rules rely on uuidv7, built in since PostgreSQL 18",
+      "source": "https://www.postgresql.org/support/versioning/",
+      "verified": "2026-11-28",
+      "watch": {
+        "note": "Hosted Supabase offers Postgres 18 or later (its upgrade guide still lists 17): Next.js projects on Supabase drop their uuidv7 deviation. PostgreSQL 19 is out since 2026-11-19, but Neon keeps 18 as the default for new projects: once the hosts default to 19, move the stacks' PostgreSQL 18 and `postgres:18` image to 19"
+      }
+    },
+    "drizzle-orm": {
+      "range": ">=0.45.2 <1",
+      "reason": "0.45.2 fixes CVE-2026-39356 in identifier escaping; 1.0 is still a release candidate",
+      "source": "https://nvd.nist.gov/vuln/detail/CVE-2026-39356",
+      "verified": "2026-10-28",
+      "watch": {
+        "note": "Drizzle 1.0 stable release: new projects start on 1.0; ORM, Kit and Seed move to one shared version, and drizzle-zod becomes drizzle-orm/zod"
+      }
+    },
+    "drizzle-kit": {
+      "range": "^0.31",
+      "reason": "The 0.x line that matches drizzle-orm 0.45",
+      "source": "https://www.npmjs.com/package/drizzle-kit",
+      "verified": "2026-10-27"
+    },
+    "drizzle-seed": {
+      "range": "^0.3",
+      "reason": "The 0.x line that matches drizzle-orm 0.45",
+      "source": "https://www.npmjs.com/package/drizzle-seed",
+      "verified": "2026-10-27"
+    },
+    "better-auth": {
+      "range": ">=1.7.16 <2",
+      "reason": "1.7.16 fixes 12 advisories (worst: critical GHSA-4wq4-2ppv-q3hg, sign-in as any user through the Expo plugin), published only in Better Auth's repository, so pnpm audit misses them",
+      "source": "https://github.com/better-auth/better-auth/security/advisories/GHSA-4wq4-2ppv-q3hg",
+      "verified": "2026-11-04"
+    },
+    "@clerk/nextjs": {
+      "range": "^7.9.26",
+      "reason": "7.9.26 brings @clerk/backend 3.28.0, which fixes GHSA-wpqf-h9rq-rg73 (medium), published only in Clerk's repository, so pnpm audit misses it; earlier 7.x versions also have critical and high advisories",
+      "source": "https://github.com/clerk/javascript/security/advisories/GHSA-wpqf-h9rq-rg73",
+      "verified": "2026-11-17"
+    },
+    "ai": {
+      "range": "^7"
+    },
+    "payload": {
+      "range": "^3.97.0",
+      "reason": "3.97.0 fixes GHSA-4h44-73qv-4mq5 and GHSA-x8jh-6gp2-2mqj (high: read-restricted field values in document copies, session cookies sent with external file downloads), published only in Payload's repository, so pnpm audit misses them",
+      "source": "https://github.com/payloadcms/payload/security/advisories/GHSA-x8jh-6gp2-2mqj",
+      "verified": "2026-12-18",
+      "watch": {
+        "note": "Payload 4.0 stable release: re-evaluate, and drop the Cache Components note from stack.md"
+      }
+    },
+    "date-fns": {
+      "range": "^4"
+    },
+    "@tanstack/react-query": {
+      "range": "^5.102.0",
+      "reason": "5.102.0 adds queryClient.query(), which the rules use, and deprecates ensureQueryData()",
+      "source": "https://github.com/TanStack/query/blob/main/packages/query-core/CHANGELOG.md",
+      "verified": "2026-12-23"
+    },
+    "@tanstack/react-table": {
+      "range": "^9",
+      "reason": "v9 is compatible with React Compiler without \"use no memo\"",
+      "source": "https://www.npmjs.com/package/@tanstack/react-table",
+      "verified": "2026-10-27"
+    },
+    "@dnd-kit/react": {
+      "range": ">=0.5.0 <1",
+      "reason": "Still 0.x: pin the exact version in the project",
+      "source": "https://www.npmjs.com/package/@dnd-kit/react",
+      "verified": "2026-10-27"
+    },
+    "maplibre-gl": {
+      "range": "^6.4.1",
+      "reason": "6.4.1 fixes GHSA-jrc7-96c5-q579 (critical): an XSS bypass of the DOM.sanitize() sanitizer in 6.0.0 to 6.4.0",
+      "source": "https://github.com/maplibre/maplibre-gl-js/security/advisories/GHSA-jrc7-96c5-q579",
+      "verified": "2026-11-22"
+    },
+    "vite": {
+      "range": "^8.3.7",
+      "reason": "8.3.7 fixes GHSA-p4f5-76q4-ffq7 (critical, remote code execution through the dev server), published only in Vite's repository, so pnpm audit misses it",
+      "source": "https://github.com/vitejs/vite/security/advisories/GHSA-p4f5-76q4-ffq7",
+      "verified": "2026-11-20"
+    },
+    "vitest": {
+      "range": "^5.0.5",
+      "reason": "5.0.5 fixes GHSA-p458-7748-mcp3 (medium): @vitest/browser and @vitest/ui, pinned to vitest's version, served .env files and .git",
+      "source": "https://github.com/advisories/GHSA-p458-7748-mcp3",
+      "verified": "2026-10-29"
+    },
+    "@vitest/coverage-v8": {
+      "range": "^5",
+      "reason": "Same version as vitest, which pins it as an exact peer dependency",
+      "source": "https://www.npmjs.com/package/vitest",
+      "verified": "2026-10-28"
+    },
+    "msw": {
+      "range": "^3"
+    },
+    "@playwright/test": {
+      "range": "^1.55.1",
+      "reason": "1.55.1 brings playwright 1.55.1, which fixes GHSA-7mvr-c777-76hp (high): browsers downloaded without verifying the SSL certificate",
+      "source": "https://github.com/advisories/GHSA-7mvr-c777-76hp",
+      "verified": "2026-12-21"
+    },
+    "@axe-core/playwright": {
+      "range": "^4"
+    },
+    "sanitize-html": {
+      "range": "^2.19.0",
+      "reason": "2.19.0 fixes GHSA-c66r-83j7-mw2j and GHSA-w6cg-jj4j-v96r (high, denial of service), published only in ApostropheCMS's repository, so pnpm audit misses them",
+      "source": "https://github.com/apostrophecms/apostrophe/security/advisories/GHSA-c66r-83j7-mw2j",
+      "verified": "2026-12-17"
+    },
+    "file-type": {
+      "range": "^22"
+    },
+    "oxlint": {
+      "range": "^1.95.0",
+      "reason": "1.95.0 is the first version whose peer range requires oxlint-tsgolint 7.0.2008, the oxlint-tsgolint minimum, so the two minimums match",
+      "source": "https://www.npmjs.com/package/oxlint",
+      "verified": "2026-12-10"
+    },
+    "oxlint-tsgolint": {
+      "range": "^7.0.2008",
+      "reason": "The major tracks TypeScript 7; 7.0.2008 is the oldest version oxlint 1.95.0's peer range accepts",
+      "source": "https://www.npmjs.com/package/oxlint",
+      "verified": "2026-12-21",
+      "watch": {
+        "note": "tsrs, Oxc's Rust port of TypeScript, has a stable release since 7.1.0 (https://oxc.rs/blog/2026-12-18-tsrs-7-1), and Oxlint uses it on its own once it is installed; on new Next.js, React + Vite and NestJS projects it gave the same findings as oxlint-tsgolint at the same speed, and Oxlint's type-aware docs still offer it only as an alternative: once they recommend it, or a project's type-aware lint gets slow, replace oxlint-tsgolint in the stacks' setup.json and here"
+      }
+    },
+    "oxfmt": {
+      "range": ">=0.77.0 <1",
+      "reason": "Still 0.x: the Renovate preset pins the exact version in the project. 0.77.0 is the version create was verified with on every stack",
+      "source": "https://oxc.rs/docs/guide/usage/formatter",
+      "verified": "2026-11-10",
+      "watch": {
+        "note": "Oxfmt 1.0 stable release: drop the exact pin"
+      }
+    },
+    "knip": {
+      "range": "^6"
+    },
+    "lefthook": {
+      "range": "^2"
+    },
+    "@sentry/nextjs": {
+      "range": "^11.9.0",
+      "reason": "The rules use v11's dataCollection; 11.9.0 fixes GHSA-fvxq-xq4h-rqgm (medium, tunnelRoute forwarded the browser's cookies to Sentry), published only in Sentry's repository, so pnpm audit misses it",
+      "source": "https://github.com/getsentry/sentry-javascript/security/advisories/GHSA-fvxq-xq4h-rqgm",
+      "verified": "2026-11-01"
+    },
+    "pino": {
+      "range": "^10"
+    },
+    "@opennextjs/cloudflare": {
+      "range": ">=1.20.16 <2",
+      "reason": "1.20.16 fixes GHSA-5crp-j778-fgmr and GHSA-3grv-rf6r-fj3x (medium, middleware bypass), published only in its repository, and requires the Next.js November 3, 2026 patches",
+      "source": "https://github.com/opennextjs/opennextjs-cloudflare/security/advisories/GHSA-5crp-j778-fgmr",
+      "verified": "2026-11-04",
+      "watch": {
+        "note": "A release with opennextjs/opennextjs-cloudflare#1318 (Cache Components staged renders on workerd): drop the Cache Components note from the Cloudflare line of stack.md"
+      }
+    }
+  }
+}

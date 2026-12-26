@@ -1,0 +1,65 @@
+{
+  "scripts": {
+    "lint": "oxlint && oxfmt --check",
+    "format": "oxfmt",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "unused": "knip",
+    "e2e": "playwright test"
+  },
+  "allowBuilds": {
+    "lefthook": true,
+    "sharp": false,
+    "unrs-resolver": false,
+    "esbuild": false,
+    "@parcel/watcher": false,
+    "@swc/core": false,
+    "cbor-extract": false,
+    "core-js": false,
+    "ssh2": false,
+    "cpu-features": false,
+    "protobufjs": false,
+    "workerd": false
+  },
+  "tools": [
+    "typescript",
+    "@types/node",
+    "vitest",
+    "oxlint",
+    "oxlint-tsgolint",
+    "oxfmt",
+    "knip",
+    "lefthook",
+    "@playwright/test",
+    "@axe-core/playwright"
+  ],
+  "knipIgnoreIssues": {
+    "src/shared/api/generated/**": ["exports", "types", "files"],
+    "src/shared/ui/**": ["exports", "types"]
+  },
+  "settings": {
+    "sandbox": {
+      "excludedCommands": ["pnpm test*"]
+    }
+  },
+  "create": {
+    "commands": [
+      "pnpm create next-app@latest . --ts --tailwind --react-compiler --cache-components --app --src-dir --no-linter --use-pnpm --import-alias \"@/*\" --agents-md --yes",
+      "node -e \"for (const name of ['file', 'globe', 'next', 'vercel', 'window']) fs.rmSync('public/' + name + '.svg', { force: true }); fs.rmSync('src/app/favicon.ico', { force: true })\"",
+      "pnpm add -D jsdom @testing-library/react @testing-library/jest-dom"
+    ],
+    "package": {
+      "packageManager": null
+    },
+    "afterSync": [
+      "pnpm dlx shadcn@latest init -b base -p nova",
+      "node -e \"require(process.env.DEV_STANDARDS_DIR + '/stacks/nextjs/scripts/create.mjs').adaptTemplate()\"",
+      "pnpm dlx shadcn@latest add button",
+      "pnpm add -D shadcn",
+      "pnpm format"
+    ]
+  },
+  "manual": [
+    "The env values the schema requires in build and typecheck: placeholders in the workflow's `env:`, not secrets, since pull request jobs run the PR's code; tests get theirs from Vitest's `test.env`"
+  ]
+}

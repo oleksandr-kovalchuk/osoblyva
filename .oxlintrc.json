@@ -1,0 +1,5 @@
+{
+  "extends": ["./config/standards/nextjs/oxlint.json"],
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "ignorePatterns": ["src/shared/api/generated/**"]
+}
