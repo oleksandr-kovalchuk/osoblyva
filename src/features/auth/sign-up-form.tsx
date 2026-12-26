@@ -28,7 +28,9 @@ export function SignUpForm() {
 
   const handleValidSubmit = handleSubmit(async ({ email, password }) => {
     // Better Auth requires a name, and the design doesn't ask for one
-    const message = await getAuthError(authClient.signUp.email({ email, password, name: email }));
+    const message = await getAuthError((options) =>
+      authClient.signUp.email({ email, password, name: email }, options),
+    );
     if (message) setError("root", { message });
     else router.push("/sign-in?registered=1");
   });

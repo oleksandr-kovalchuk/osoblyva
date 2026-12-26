@@ -46,6 +46,20 @@ test.each([
   expect(screen.getByLabelText("Пошта")).toHaveValue("olia@example.com");
 });
 
+test.each([
+  ["60", "Забагато спроб. Зачекай хвилину"],
+  ["61", "Забагато спроб. Спробуй за 2 хв"],
+  ["3600", "Забагато спроб. Спробуй за 60 хв"],
+])("after too many attempts it says how long %s seconds are", async (seconds, text) => {
+  fetchMock.mockResolvedValue(
+    Response.json({}, { status: 429, headers: { "X-Retry-After": seconds } }),
+  );
+
+  await submit("olia@example.com", "Volosh-ka-2027");
+
+  expect(await screen.findByRole("alert")).toHaveTextContent(text);
+});
+
 test("a lost connection has its own text", async () => {
   fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
 
