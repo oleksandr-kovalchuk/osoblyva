@@ -9,6 +9,7 @@ import {
   todayIn,
   weekAndMonthRange,
   type IsoDate,
+  type YearMonth,
 } from "@/features/diary/lib/calendar";
 import type { DiaryData } from "@/features/diary/lib/diary-data";
 import { resolveLocation } from "@/features/diary/lib/diary-location";
@@ -31,24 +32,34 @@ const COUNTED_MONTHS_AHEAD = 3;
 
 type DiaryPageProps = { searchParams: Promise<SearchParams> };
 
-async function loadDiary(monday: IsoDate): Promise<DiaryData> {
-  const range = weekAndMonthRange(monday);
+/** The months around the open week, and up to the one open in the calendar. */
+function getCountsRange(monday: IsoDate, openMonth: YearMonth | null) {
   const month = monthOfWeek(monday);
+  const first = addMonths(month, -1);
+  const last = addMonths(month, COUNTED_MONTHS_AHEAD);
+  if (openMonth && openMonth < first) return monthRange(openMonth, last);
+  if (openMonth && openMonth > last) return monthRange(first, openMonth);
+  return monthRange(first, last);
+}
+
+async function loadDiary(monday: IsoDate, openMonth: YearMonth | null): Promise<DiaryData> {
+  const range = weekAndMonthRange(monday);
+  const countsRange = getCountsRange(monday, openMonth);
   const [appointments, counts, clients] = await Promise.all([
     listAppointments(range),
-    countByDay(monthRange(addMonths(month, -1), addMonths(month, COUNTED_MONTHS_AHEAD))),
+    countByDay(countsRange),
     listKnownClients(),
   ]);
-  return { range, appointments, counts, clients };
+  return { range, appointments, counts, countsRange, clients };
 }
 
 async function Diary({ searchParams }: DiaryPageProps) {
   const [params] = await Promise.all([loadDiaryParams(searchParams), requirePageUser()]);
   await io();
   const serverToday = todayIn(SERVER_TIME_ZONE, new Date());
-  const { monday } = resolveLocation(params, serverToday);
+  const { monday, month } = resolveLocation(params, serverToday);
 
-  return <DiaryScreen serverToday={serverToday} dataPromise={loadDiary(monday)} />;
+  return <DiaryScreen serverToday={serverToday} dataPromise={loadDiary(monday, month)} />;
 }
 
 export function DiaryPage({ searchParams }: DiaryPageProps) {

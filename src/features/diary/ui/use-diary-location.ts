@@ -18,6 +18,8 @@ export function useDiaryLocation(today: IsoDate, serverToday: IsoDate) {
   // The addresses that this hook opened over a week, with that week: "Back" closes only those
   const openedOver = useRef(new Map<string, IsoDate>());
 
+  const isPanelOpen = !!(location.day ?? location.month ?? location.form);
+
   const currentWeek = startOfWeek(today);
   const isWeekImplied = !params.week && !params.day && !params.new;
   const isServerInOtherWeek = isWeekImplied && startOfWeek(serverToday) !== currentWeek;
@@ -46,16 +48,11 @@ export function useDiaryLocation(today: IsoDate, serverToday: IsoDate) {
   }
 
   function goToWeek(monday: IsoDate) {
-    const isOverWeek = location.day ?? location.month ?? location.form;
-    move({ ...NOTHING_OPEN, week: toWeekParam(monday) }, isOverWeek ? "replace" : "push");
+    move({ ...NOTHING_OPEN, week: toWeekParam(monday) }, isPanelOpen ? "replace" : "push");
   }
 
-  function openDay(date: IsoDate) {
-    const patch = { ...NOTHING_OPEN, day: date };
-    if (!location.day) {
-      open(patch);
-      return;
-    }
+  /** Shows another day or month on the same sheet, without a step of its own in history. */
+  function turnTo(patch: Partial<DiaryParams>) {
     const week = openedOver.current.get(JSON.stringify(params));
     const address = move(patch, "replace");
     if (week) openedOver.current.set(address, week);
@@ -71,18 +68,24 @@ export function useDiaryLocation(today: IsoDate, serverToday: IsoDate) {
     }
   }
 
+  function showWeekOf(date: IsoDate) {
+    const monday = startOfWeek(date);
+    if (monday !== location.monday) goToWeek(monday);
+    else if (isPanelOpen) close();
+  }
+
   /** Back to where the form was opened, now showing the day the appointment went to. */
   function closeSaved(date: IsoDate) {
     if (location.day && location.day !== date) move({ ...NOTHING_OPEN, day: date }, "replace");
-    else if (startOfWeek(date) === location.monday) close();
-    else goToWeek(startOfWeek(date));
+    else showWeekOf(date);
   }
 
   return {
     ...location,
     goToWeek,
-    openDay,
-    openMonth: (month: YearMonth) => open({ month }),
+    showWeekOf,
+    openDay: (day: IsoDate) => (location.day ? turnTo : open)({ ...NOTHING_OPEN, day }),
+    openMonth: (month: YearMonth) => (location.month ? turnTo : open)({ ...NOTHING_OPEN, month }),
     openNew: (date: IsoDate) => open({ new: date, edit: null }),
     openEdit: (id: string) => open({ edit: id, new: null }),
     close,

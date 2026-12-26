@@ -54,7 +54,7 @@ export function WeekGrid({
         </li>
       ))}
       <li className={CELL}>
-        <MonthTile monday={monday} counts={data?.counts ?? {}} onOpenMonth={onOpenMonth} />
+        <MonthTile monday={monday} data={data} onOpenMonth={onOpenMonth} />
       </li>
     </ul>
   );

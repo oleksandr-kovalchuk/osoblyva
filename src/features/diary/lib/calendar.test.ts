@@ -5,13 +5,14 @@ import {
   addMonths,
   isIsoDate,
   isYearMonth,
-  monthGrid,
+  monthDays,
   monthOfWeek,
   monthRange,
   startOfWeek,
   todayIn,
   weekAndMonthRange,
   weekDays,
+  weekdayColumn,
 } from "./calendar";
 
 test("a week starts on Monday, across months and years too", () => {
@@ -45,12 +46,13 @@ test("months are counted across years", () => {
   expect(addMonths("2027-01", -1)).toBe("2026-12");
 });
 
-test("a month's grid starts with the days before its first one", () => {
-  const grid = monthGrid("2027-01");
+test("a month has all its days, each in the column of its weekday", () => {
+  const january = monthDays("2027-01");
 
-  expect(grid.slice(0, 5)).toEqual([null, null, null, null, "2027-01-01"]);
-  expect(grid.at(-1)).toBe("2027-01-31");
-  expect(monthGrid("2027-02")).toHaveLength(28);
+  expect(january).toHaveLength(31);
+  expect(january.slice(0, 4).map(weekdayColumn)).toEqual([5, 6, 7, 1]);
+  expect(january.at(-1)).toBe("2027-01-31");
+  expect(monthDays("2028-02")).toHaveLength(29);
 });
 
 test("only a real date of this century is a date", () => {

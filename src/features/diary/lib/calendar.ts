@@ -76,15 +76,15 @@ export function weekAndMonthRange(monday: IsoDate): DateRange {
   };
 }
 
-/** The days of a month for a grid of weeks, with nulls before the first one. */
-export function monthGrid(month: YearMonth): (IsoDate | null)[] {
-  const firstDay = `${month}-01`;
-  const nextMonth = toUtc(`${addMonths(month, 1)}-01`);
-  const length = (nextMonth.getTime() - toUtc(firstDay).getTime()) / DAY_MS;
-  return [
-    ...Array.from({ length: weekdayIndex(firstDay) }, () => null),
-    ...Array.from({ length }, (_, index) => addDays(firstDay, index)),
-  ];
+export function monthDays(month: YearMonth): IsoDate[] {
+  const { from, to } = monthRange(month);
+  const length = (toUtc(to).getTime() - toUtc(from).getTime()) / DAY_MS + 1;
+  return Array.from({ length }, (_, index) => addDays(from, index));
+}
+
+/** The day's column in a grid of weeks: 1 for Monday, 7 for Sunday. */
+export function weekdayColumn(date: IsoDate): number {
+  return weekdayIndex(date) + 1;
 }
 
 export function todayIn(timeZone: string, now: Date): IsoDate {

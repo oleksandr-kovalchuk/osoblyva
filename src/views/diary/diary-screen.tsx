@@ -7,6 +7,7 @@ import { startOfWeek, type IsoDate } from "@/features/diary/lib/calendar";
 import type { DiaryData } from "@/features/diary/lib/diary-data";
 import { DaySheet } from "@/features/diary/ui/day-sheet";
 import { FormPanel } from "@/features/diary/ui/form-panel";
+import { MonthSheet } from "@/features/diary/ui/month-sheet";
 import { OfflineBanner } from "@/features/diary/ui/offline-banner";
 import { useDiaryLocation } from "@/features/diary/ui/use-diary-location";
 import { useRefreshOnReturn } from "@/features/diary/ui/use-refresh-on-return";
@@ -46,6 +47,15 @@ function LoadedDiary({ dataPromise, ...props }: DiaryProps & { dataPromise: Prom
         onChangeDay={location.openDay}
         onEdit={location.openEdit}
         onAdd={location.openNew}
+        onClose={location.close}
+      />
+      <MonthSheet
+        month={location.month}
+        monday={location.monday}
+        today={props.today}
+        data={data}
+        onChangeMonth={location.openMonth}
+        onSelectDay={location.showWeekOf}
         onClose={location.close}
       />
       <FormPanel
