@@ -63,6 +63,17 @@
   --nail-empty: #eef0f8;
   --nail-fill: #b5c0f8;
   --today: #eff1fe;
+  --top-inset: env(safe-area-inset-top, 0px);
+}
+
+/* Over an app opened from the home screen, iOS 27 draws a blur that reaches about 20 px below the
+   status bar and can't be turned off (WebKit bug 301994). Only iOS has -webkit-touch-callout */
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone) {
+    :root {
+      --top-inset: calc(env(safe-area-inset-top, 0px) + 0.75rem);
+    }
+  }
 }
 
 @layer base {

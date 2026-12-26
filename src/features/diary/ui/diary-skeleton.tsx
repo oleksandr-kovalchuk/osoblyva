@@ -8,7 +8,7 @@ const CELLS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun", "month"];
 export function DiarySkeleton() {
   return (
     <div className="flex min-h-dvh flex-col lg:h-dvh" aria-hidden>
-      <div className="flex min-h-16 items-center px-4">
+      <div className="box-content flex min-h-16 items-center px-4 pt-(--top-inset)">
         <div className="h-5 w-32 animate-pulse rounded-sm bg-muted" />
       </div>
       <div className={WEEK_GRID_CLASS}>

@@ -21,7 +21,7 @@ export function AccountPage() {
   return (
     <>
       <SkipLink mainId="account" />
-      <header className="mx-auto w-full max-w-sm px-2 pt-3">
+      <header className="mx-auto w-full max-w-sm px-2 pt-[calc(--spacing(3)+var(--top-inset))]">
         <Link href="/" className={buttonVariants({ variant: "ghost" })}>
           <ChevronLeftIcon aria-hidden data-icon="inline-start" />
           До записів

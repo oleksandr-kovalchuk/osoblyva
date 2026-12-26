@@ -29,7 +29,7 @@ export function WeekHeader({ monday, today, onGoToWeek, onAdd }: WeekHeaderProps
   }
 
   return (
-    <header className="flex min-h-16 items-center ps-4 pe-1 pt-[env(safe-area-inset-top)] lg:min-h-19 lg:pe-3">
+    <header className="box-content flex min-h-16 items-center ps-4 pe-1 pt-(--top-inset) lg:min-h-19 lg:pe-3">
       <h1
         ref={title}
         tabIndex={-1}
