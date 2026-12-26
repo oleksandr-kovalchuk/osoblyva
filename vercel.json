@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["fra1"],
+  "buildCommand": "pnpm db:migrate && pnpm build",
+  "git": { "deploymentEnabled": { "**": false, "main": true } },
+  "schedules": {
+    "purge": {
+      "schedule": "0 1 * * *",
+      "path": "/api/cron/purge",
+      "requestMethod": "GET"
+    }
+  }
+}

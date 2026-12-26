@@ -14,7 +14,7 @@ export function postAuth({ path, body, cookie, ip = "203.0.113.7" }: AuthRequest
       headers: {
         "content-type": "application/json",
         origin: env.BETTER_AUTH_URL,
-        "x-forwarded-for": ip,
+        "x-vercel-forwarded-for": ip,
         ...(cookie && { cookie }),
       },
       body: JSON.stringify(body),

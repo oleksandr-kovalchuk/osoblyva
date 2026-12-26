@@ -15,6 +15,7 @@ export default defineConfig({
     env: {
       BETTER_AUTH_SECRET: "a-secret-that-only-the-tests-ever-use",
       BETTER_AUTH_URL: "http://localhost:3000",
+      CRON_SECRET: "a-cron-secret-that-only-the-tests-use",
     },
   },
 });

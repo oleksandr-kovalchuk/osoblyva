@@ -15,8 +15,16 @@ A diary for beauty masters: the whole week on one screen, a client written down 
 - `pnpm test`: unit, database and component tests; Docker has to be running
 - `pnpm build`, then `pnpm start`: the production build
 - `pnpm e2e`: browser tests with accessibility and JS size checks, on the production build and a database of their own (`osoblyva_e2e`). First run `pnpm build` and, once per machine, `pnpm exec playwright install chromium`
-- `pnpm user:set-password`: a new password for a master who forgot theirs. The app sends no emails, so there is no other way back in. It asks for the email and the password, and signs the master out everywhere
-- `pnpm audit:purge`: removes security log rows older than 90 days and sessions that have ended; to be run daily once the app is live
+- `pnpm user:set-password`: a new password for a master who forgot theirs. The app sends no emails, so there is no other way back in. It asks for the email and the password, and signs the master out everywhere. It works with the local database; with `--production` it asks for the real one's address (Neon: Connect) and for a confirmation
+
+## Production
+
+The app runs on Vercel and its database on Neon, both in Frankfurt.
+
+- A push to `main` starts the checks on GitHub and a build on Vercel, which first applies the migrations. The new version reaches the site once the checks have passed.
+- The migrations don't wait for the checks, so each one has to work with the previous version of the code too.
+- Every night Vercel calls `/api/cron/purge` (`vercel.json`), which removes security log rows older than 90 days and sessions that have ended.
+- The variables of `.env.example` are set in the Vercel project, and so is `DATABASE_URL_UNPOOLED`, Neon's direct address, which the migrations use.
 
 ## Critical flows
 
@@ -31,7 +39,7 @@ Each has browser tests in `e2e/`, for the phone and the computer layout:
 
 ## Personal data
 
-Everything is in the app's own Postgres database. There is no analytics and no emails.
+Everything is in the app's own Postgres database, at Neon in Frankfurt. There is no analytics and no emails.
 
 | Data                                         | Why                          | How long                                                |
 | -------------------------------------------- | ---------------------------- | ------------------------------------------------------- |

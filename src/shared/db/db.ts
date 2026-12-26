@@ -1,3 +1,4 @@
+import { attachDatabasePool } from "@vercel/functions";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 
@@ -13,6 +14,9 @@ const pool = new Pool({
   max: MAX_CONNECTIONS,
   connectionTimeoutMillis: CONNECTION_TIMEOUT_MS,
 });
+
+// Closes idle connections before Vercel suspends the function; does nothing elsewhere
+attachDatabasePool(pool);
 
 // Without a listener, a connection the database drops crashes the process
 pool.on("error", (error) => {

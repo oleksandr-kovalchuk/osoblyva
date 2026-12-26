@@ -36,6 +36,8 @@ export const auth = betterAuth({
     maxPasswordLength: MAX_PASSWORD_LENGTH,
   },
   session: { expiresIn: SESSION_DAYS * DAY, updateAge: DAY },
+  // Vercel sets this header itself, so a visitor can't pass for another one
+  advanced: { ipAddress: { ipAddressHeaders: ["x-vercel-forwarded-for"] } },
   rateLimit: {
     storage: "database",
     customRules: {

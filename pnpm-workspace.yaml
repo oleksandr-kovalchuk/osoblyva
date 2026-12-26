@@ -12,6 +12,8 @@ allowBuilds:
   protobufjs: false
   workerd: false
 trustPolicy: no-downgrade
+trustPolicyExclude:
+  - "@vercel/*"
 minimumReleaseAge: 1440
 minimumReleaseAgeExcludePrune: true
 trustPolicyExcludePrune: true

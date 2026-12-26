@@ -16,7 +16,7 @@ export const test = base.extend<{ master: Master }>({
   // oxlint-disable-next-line no-empty-pattern -- Playwright accepts only a destructured argument
   extraHTTPHeaders: async ({}, provide) => {
     await provide({
-      "x-forwarded-for": `10.${randomInt(BYTE)}.${randomInt(BYTE)}.${randomInt(BYTE)}`,
+      "x-vercel-forwarded-for": `10.${randomInt(BYTE)}.${randomInt(BYTE)}.${randomInt(BYTE)}`,
     });
   },
   /** A new master, already signed in. */

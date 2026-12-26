@@ -23,5 +23,6 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Mobile first; the desktop layout starts at 1024 px (`lg`). The server sends both layouts of a day and CSS shows one. Touch targets are at least 44 px. Light theme only.
 - Appointments hold other people's personal data: names, phones and notes never reach logs, and neither does a Drizzle error's message, which contains the query's values.
 - The open week, day, month and form live in the address; they are opened and closed only through `useDiaryLocation`, which keeps "Back" working.
+- Production: Vercel and Neon, see [README.md](README.md#production). Migrations reach it before the checks finish, so each has to work with the previous code.
 - E2E tests run on port 3100 with the database `osoblyva_e2e`, on the last `pnpm build`.
 - Commit or push only when the owner asks. No co-author lines and no mention of AI tools in commits.
