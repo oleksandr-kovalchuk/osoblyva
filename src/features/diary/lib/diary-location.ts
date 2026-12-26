@@ -1,4 +1,5 @@
 import { isIsoDate, isYearMonth, startOfWeek, type IsoDate, type YearMonth } from "./calendar";
+import type { DiaryParams } from "./diary-params";
 
 const UUID = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
 
@@ -8,8 +9,6 @@ export type DiaryLocation = {
   month: YearMonth | null;
   form: { kind: "new"; date: IsoDate } | { kind: "edit"; id: string } | null;
 };
-
-export type DiaryParams = Record<"week" | "day" | "month" | "new" | "edit", string | null>;
 
 function keepIf(isValid: (value: string) => boolean, value: string | null): string | null {
   return value !== null && isValid(value) ? value : null;

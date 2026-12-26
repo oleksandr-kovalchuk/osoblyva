@@ -41,7 +41,7 @@ export function DayColumn({ date, isToday, appointments, onEdit, onAdd }: DayCol
               key={appointment.id}
               appointment={appointment}
               onEdit={onEdit}
-              showCall={false}
+              canCall={false}
             />
           ))}
         </ul>

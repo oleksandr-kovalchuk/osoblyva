@@ -1,32 +1,34 @@
 "use client";
 
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { useId } from "react";
 
 import { Button } from "@/shared/ui/button";
+import { FieldError } from "@/shared/ui/field";
 
-import { addDays, startOfWeek, weekDays, type IsoDate } from "../lib/calendar";
+import { addWeeks, startOfWeek, weekDays, type IsoDate } from "../lib/calendar";
 import { formatDayNumber, formatDayTitle, formatWeekRange, formatWeekday } from "../lib/format";
 import { Nail } from "./nail";
-
-const WEEK_DAYS = 7;
 
 type DayPickerProps = {
   date: IsoDate;
   counts: Record<IsoDate, number>;
+  error: string | undefined;
   onChange: (date: IsoDate) => void;
 };
 
-export function DayPicker({ date, counts, onChange }: DayPickerProps) {
+export function DayPicker({ date, counts, error, onChange }: DayPickerProps) {
+  const errorId = useId();
   const monday = startOfWeek(date);
 
   return (
-    <fieldset aria-label="День" className="flex min-w-0 flex-col gap-1">
+    <fieldset aria-label="День" aria-describedby={errorId} className="flex min-w-0 flex-col gap-1">
       <div className="-mx-3 flex items-center justify-between">
         <Button
           variant="ghost"
           size="icon"
           aria-label="На тиждень раніше"
-          onClick={() => onChange(addDays(date, -WEEK_DAYS))}
+          onClick={() => onChange(addWeeks(date, -1))}
         >
           <ChevronLeftIcon aria-hidden />
         </Button>
@@ -35,7 +37,7 @@ export function DayPicker({ date, counts, onChange }: DayPickerProps) {
           variant="ghost"
           size="icon"
           aria-label="На тиждень пізніше"
-          onClick={() => onChange(addDays(date, WEEK_DAYS))}
+          onClick={() => onChange(addWeeks(date, 1))}
         >
           <ChevronRightIcon aria-hidden />
         </Button>
@@ -59,6 +61,7 @@ export function DayPicker({ date, counts, onChange }: DayPickerProps) {
           </button>
         ))}
       </div>
+      <FieldError id={errorId}>{error}</FieldError>
     </fieldset>
   );
 }

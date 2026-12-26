@@ -1,15 +1,14 @@
 "use client";
 
+import { cn } from "cn";
 import { ChevronLeftIcon, ChevronRightIcon, PlusIcon, UserRoundIcon } from "lucide-react";
 import Link from "next/link";
 import { useRef } from "react";
 
 import { Button, buttonVariants } from "@/shared/ui/button";
 
-import { addDays, startOfWeek, type IsoDate } from "../lib/calendar";
+import { addWeeks, startOfWeek, type IsoDate } from "../lib/calendar";
 import { formatWeekRange } from "../lib/format";
-
-const WEEK_DAYS = 7;
 
 type WeekHeaderProps = {
   monday: IsoDate;
@@ -47,7 +46,7 @@ export function WeekHeader({ monday, today, onGoToWeek, onAdd }: WeekHeaderProps
         variant="ghost"
         size="icon"
         aria-label="Попередній тиждень"
-        onClick={() => onGoToWeek(addDays(monday, -WEEK_DAYS))}
+        onClick={() => onGoToWeek(addWeeks(monday, -1))}
       >
         <ChevronLeftIcon aria-hidden />
       </Button>
@@ -55,7 +54,7 @@ export function WeekHeader({ monday, today, onGoToWeek, onAdd }: WeekHeaderProps
         variant="ghost"
         size="icon"
         aria-label="Наступний тиждень"
-        onClick={() => onGoToWeek(addDays(monday, WEEK_DAYS))}
+        onClick={() => onGoToWeek(addWeeks(monday, 1))}
       >
         <ChevronRightIcon aria-hidden />
       </Button>
@@ -66,7 +65,7 @@ export function WeekHeader({ monday, today, onGoToWeek, onAdd }: WeekHeaderProps
       <Link
         href="/account"
         aria-label="Акаунт"
-        className={buttonVariants({ variant: "ghost", size: "icon", className: "lg:order-1" })}
+        className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "lg:order-1")}
       >
         <UserRoundIcon aria-hidden />
       </Link>

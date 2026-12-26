@@ -43,7 +43,7 @@ export function MonthSheet({
 
   return (
     <Dialog open={!!month && !isDesktop} onOpenChange={(open) => !open && onClose()}>
-      {shownMonth && (
+      {!!shownMonth && (
         <DialogContent>
           <SheetHeader
             title={formatMonth(shownMonth)}

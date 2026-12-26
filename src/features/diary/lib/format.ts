@@ -1,6 +1,6 @@
 import { addDays, monthOf, type IsoDate, type YearMonth } from "./calendar";
 
-const LOCALE = "uk-UA";
+export const LOCALE = "uk-UA";
 const SUNDAY_OFFSET = 6;
 
 function createFormatter(options: Intl.DateTimeFormatOptions) {

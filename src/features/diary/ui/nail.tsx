@@ -15,6 +15,7 @@ const nailVariants = cva("nail", {
       plain: "",
       selected: "bg-primary bg-none text-primary-foreground",
     },
+    isLoading: { true: "animate-pulse" },
   },
   compoundVariants: [
     {
@@ -30,11 +31,11 @@ const nailVariants = cva("nail", {
 
 type NailProps = VariantProps<typeof nailVariants> & { count: number; children?: ReactNode };
 
-export function Nail({ count, size, state, children }: NailProps) {
+export function Nail({ count, size, state, isLoading, children }: NailProps) {
   const polish = POLISH[Math.min(count, POLISH.length - 1)];
   return (
     <span
-      className={cn(nailVariants({ size, state }))}
+      className={cn(nailVariants({ size, state, isLoading }))}
       style={{ "--polish": polish } as CSSProperties}
     >
       {children}

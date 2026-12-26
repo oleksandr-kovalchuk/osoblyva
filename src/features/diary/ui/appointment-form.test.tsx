@@ -84,6 +84,26 @@ test.each([
   expect(onDone).not.toHaveBeenCalled();
 });
 
+test("an error from the server is shown under its field", async () => {
+  vi.mocked(createAppointment).mockResolvedValue({
+    validationErrors: {
+      formErrors: [],
+      fieldErrors: { date: ["Вибери день"], phone: ["До 30 символів"] },
+    },
+  });
+
+  const onDone = await saveOlia();
+
+  await vi.waitFor(() =>
+    expect(screen.getByLabelText("Телефон, якщо потрібно")).toHaveAccessibleDescription(
+      "До 30 символів",
+    ),
+  );
+  expect(screen.getByRole("group", { name: "День" })).toHaveAccessibleDescription("Вибери день");
+  expect(screen.queryByText(/Не вдалося зберегти/)).not.toBeInTheDocument();
+  expect(onDone).not.toHaveBeenCalled();
+});
+
 test("a broken request counts as a failed save", async () => {
   vi.mocked(createAppointment).mockRejectedValue(new TypeError("Failed to fetch"));
 

@@ -1,6 +1,4 @@
-import { createLoader, createSerializer, parseAsString } from "nuqs/server";
-
-import type { DiaryParams } from "./diary-location";
+import { createLoader, createSerializer, parseAsString, type inferParserType } from "nuqs/server";
 
 /** Checked in `resolveLocation`, since they depend on each other. */
 export const diaryParsers = {
@@ -10,6 +8,8 @@ export const diaryParsers = {
   new: parseAsString,
   edit: parseAsString,
 };
+
+export type DiaryParams = inferParserType<typeof diaryParsers>;
 
 export const loadDiaryParams = createLoader(diaryParsers);
 

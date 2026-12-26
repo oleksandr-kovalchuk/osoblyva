@@ -44,7 +44,7 @@ function DayList({ appointments, onEdit }: DayListProps) {
   return (
     <ul className="-mx-2 min-h-0 divide-y overflow-y-auto overscroll-contain px-2">
       {appointments.map((appointment) => (
-        <AppointmentRow key={appointment.id} appointment={appointment} onEdit={onEdit} showCall />
+        <AppointmentRow key={appointment.id} appointment={appointment} onEdit={onEdit} canCall />
       ))}
     </ul>
   );
@@ -58,7 +58,7 @@ export function DaySheet({ date, data, onChangeDay, onEdit, onAdd, onClose }: Da
 
   return (
     <Dialog open={!!date && !isDesktop} onOpenChange={(open) => !open && onClose()}>
-      {shownDate && (
+      {!!shownDate && (
         <DialogContent className="overflow-hidden">
           <SheetHeader
             title={formatDayTitle(shownDate)}
@@ -67,11 +67,13 @@ export function DaySheet({ date, data, onChangeDay, onEdit, onAdd, onClose }: Da
             onNext={() => onChangeDay(addDays(shownDate, 1))}
             onClose={onClose}
           />
-          <DayList appointments={readDay(data, shownDate)} onEdit={onEdit} />
-          <Button size="lg" className="mt-3.5 w-full" onClick={() => onAdd(shownDate)}>
-            <PlusIcon aria-hidden data-icon="inline-start" />
-            Записати на {formatDayMonth(shownDate)}
-          </Button>
+          <div className="flex min-h-0 flex-col gap-3.5">
+            <DayList appointments={readDay(data, shownDate)} onEdit={onEdit} />
+            <Button size="lg" onClick={() => onAdd(shownDate)}>
+              <PlusIcon aria-hidden data-icon="inline-start" />
+              Записати на {formatDayMonth(shownDate)}
+            </Button>
+          </div>
         </DialogContent>
       )}
     </Dialog>

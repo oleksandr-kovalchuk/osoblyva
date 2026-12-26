@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { PhoneIcon } from "lucide-react";
 
 import { buttonVariants } from "@/shared/ui/button";
@@ -8,13 +9,13 @@ import type { Appointment } from "../server/appointments";
 type AppointmentRowProps = {
   appointment: Appointment;
   onEdit: (id: string) => void;
-  showCall: boolean;
+  canCall: boolean;
 };
 
 /** The button's `after` covers the whole row. */
-export function AppointmentRow({ appointment, onEdit, showCall }: AppointmentRowProps) {
+export function AppointmentRow({ appointment, onEdit, canCall }: AppointmentRowProps) {
   const { id, time, clientName, phone, note } = appointment;
-  const telHref = showCall && phone ? toTelHref(phone) : null;
+  const telHref = canCall && phone ? toTelHref(phone) : null;
 
   return (
     <li className="group/row relative flex min-h-13 items-start gap-2.5 py-2.5 lg:min-h-11 lg:py-1 lg:text-md">
@@ -29,21 +30,17 @@ export function AppointmentRow({ appointment, onEdit, showCall }: AppointmentRow
           <span className="min-w-0 wrap-anywhere">{clientName}</span>
         </button>
         <div className="ps-14.5 text-sm lg:ps-12.5">
-          {note && (
+          {!!note && (
             <p className="wrap-anywhere whitespace-pre-line text-muted-foreground">{note}</p>
           )}
-          {phone && <p className="wrap-anywhere tabular-nums">{phone}</p>}
+          {!!phone && <p className="wrap-anywhere tabular-nums">{phone}</p>}
         </div>
       </div>
-      {telHref && (
+      {!!telHref && (
         <a
           href={telHref}
           aria-label={`Подзвонити: ${clientName}`}
-          className={buttonVariants({
-            variant: "ghost",
-            size: "icon",
-            className: "relative bg-accent",
-          })}
+          className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "relative bg-accent")}
         >
           <PhoneIcon aria-hidden />
         </a>

@@ -1,5 +1,4 @@
 import { io } from "next/cache";
-import type { SearchParams } from "nuqs/server";
 import { Suspense } from "react";
 
 import {
@@ -31,7 +30,7 @@ const SERVER_TIME_ZONE = "Europe/Kyiv";
 /** The next visit is usually in a few weeks. */
 const COUNTED_MONTHS_AHEAD = 3;
 
-type DiaryPageProps = { searchParams: Promise<SearchParams> };
+type DiaryPageProps = Pick<PageProps<"/">, "searchParams">;
 
 function getCountsRange(monday: IsoDate, openMonth: YearMonth | null): DateRange {
   const month = monthOfWeek(monday);

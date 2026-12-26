@@ -1,25 +1,20 @@
-"use client";
-
-import { useId, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { Field, FieldError, FieldLabel } from "@/shared/ui/field";
 
-type ControlProps = { id: string; "aria-invalid": boolean; "aria-describedby": string };
+import type { useFormField } from "./use-form-field";
 
-type FormFieldProps = {
+type FormFieldProps = ReturnType<typeof useFormField>["fieldProps"] & {
   label: string;
-  error: string | undefined;
-  children: (controlProps: ControlProps) => ReactNode;
+  /** Takes the hook's `controlProps`. */
+  children: ReactNode;
 };
 
-export function FormField({ label, error, children }: FormFieldProps) {
-  const id = useId();
-  const errorId = `${id}-error`;
-
+export function FormField({ label, controlId, errorId, error, children }: FormFieldProps) {
   return (
     <Field data-invalid={!!error} className="gap-1.5">
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      {children({ id, "aria-invalid": !!error, "aria-describedby": errorId })}
+      <FieldLabel htmlFor={controlId}>{label}</FieldLabel>
+      {children}
       <FieldError id={errorId}>{error}</FieldError>
     </Field>
   );

@@ -69,7 +69,7 @@ export function FormPanel({ form, data, onReopen, onClose, onSaved }: FormPanelP
     if (isLeftUnsaved) reopen();
   }, [isLeftUnsaved]);
 
-  function close() {
+  function handleClose() {
     setStatus("closed");
     setIsDiscardAsked(false);
     onClose();
@@ -91,13 +91,13 @@ export function FormPanel({ form, data, onReopen, onClose, onSaved }: FormPanelP
         if (hasUnsaved) {
           details.cancel();
           setIsDiscardAsked(true);
-        } else close();
+        } else handleClose();
       }}
       onOpenChangeComplete={(open) => !open && setTarget(null)}
     >
       {/* No keyboard over an existing appointment */}
       <DialogContent initialFocus={target?.form.kind === "new" ? timeInput : undefined}>
-        {isMissing && <MissingAppointment onClose={close} />}
+        {isMissing && <MissingAppointment onClose={handleClose} />}
         {target && !isMissing && (
           <AppointmentForm
             key={target.key}
@@ -120,7 +120,7 @@ export function FormPanel({ form, data, onReopen, onClose, onSaved }: FormPanelP
       <DiscardDialog
         isOpen={isDiscardAsked}
         isSaving={status === "saving"}
-        onDiscard={close}
+        onDiscard={handleClose}
         onContinue={() => setIsDiscardAsked(false)}
       />
     </Dialog>

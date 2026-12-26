@@ -23,7 +23,7 @@ export function MonthTile({ monday, data, onOpenMonth }: MonthTileProps) {
     <button
       type="button"
       aria-label={`Календар місяця: ${formatMonth(month)}`}
-      className="absolute inset-0 flex flex-col gap-2 pt-2.5 pr-3 pb-2 pl-3 text-start hover:bg-primary/5 focus-visible:-outline-offset-3 lg:hidden"
+      className="absolute inset-0 flex flex-col gap-2 px-3 pt-2.5 pb-2 text-start hover:bg-primary/5 focus-visible:-outline-offset-3 lg:hidden"
       onClick={() => onOpenMonth(month)}
     >
       <span className="text-sm font-semibold">{formatMonth(month)}</span>

@@ -38,6 +38,10 @@ export function addDays(date: IsoDate, days: number): IsoDate {
   return toIsoDate(new Date(toUtc(date).getTime() + days * DAY_MS));
 }
 
+export function addWeeks(date: IsoDate, weeks: number): IsoDate {
+  return addDays(date, weeks * DAYS_IN_WEEK);
+}
+
 export function startOfWeek(date: IsoDate): IsoDate {
   return addDays(date, -weekdayIndex(date));
 }

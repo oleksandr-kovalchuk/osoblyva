@@ -3,6 +3,7 @@ import { expect, test } from "vitest";
 import {
   addDays,
   addMonths,
+  addWeeks,
   isIsoDate,
   isYearMonth,
   monthDays,
@@ -33,6 +34,8 @@ test("a week starts on Monday, across months and years too", () => {
 test("days are counted across a change of clocks", () => {
   expect(addDays("2027-03-27", 2)).toBe("2027-03-29");
   expect(addDays("2027-11-01", -2)).toBe("2027-10-30");
+  expect(addWeeks("2027-03-22", 1)).toBe("2027-03-29");
+  expect(addWeeks("2027-01-04", -1)).toBe("2026-12-28");
 });
 
 test("a week belongs to the month of its Thursday", () => {

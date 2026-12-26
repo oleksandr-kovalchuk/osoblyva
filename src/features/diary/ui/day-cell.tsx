@@ -24,7 +24,7 @@ export function DayCell({ date, isToday, appointments, onOpenDay, onOpenNew }: D
     <button
       type="button"
       aria-current={isToday ? "date" : undefined}
-      className="absolute inset-0 flex flex-col gap-1.5 pt-2 pr-2 pb-1.5 pl-3 text-start hover:bg-primary/5 focus-visible:-outline-offset-3 lg:hidden"
+      className="absolute inset-0 flex flex-col gap-1.5 ps-3 pe-2 pt-2 pb-1.5 text-start hover:bg-primary/5 focus-visible:-outline-offset-3 lg:hidden"
       onClick={() => (isFree ? onOpenNew(date) : onOpenDay(date))}
     >
       <span className="sr-only">

@@ -6,8 +6,13 @@ import { startTransition, useEffect, useOptimistic, useRef } from "react";
 
 import { monthRange, startOfWeek, type IsoDate, type YearMonth } from "../lib/calendar";
 import type { LoadedPeriod } from "../lib/diary-data";
-import { resolveLocation, type DiaryLocation, type DiaryParams } from "../lib/diary-location";
-import { diaryParsers, loadDiaryParams, toDiaryAddress } from "../lib/diary-params";
+import { resolveLocation, type DiaryLocation } from "../lib/diary-location";
+import {
+  diaryParsers,
+  loadDiaryParams,
+  toDiaryAddress,
+  type DiaryParams,
+} from "../lib/diary-params";
 
 function isLoaded({ monday, month }: DiaryLocation, loaded: LoadedPeriod): boolean {
   if (monday !== loaded.monday) return false;

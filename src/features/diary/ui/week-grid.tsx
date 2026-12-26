@@ -2,18 +2,14 @@
 
 import { cn } from "cn";
 
-import { addDays, weekDays, type IsoDate, type YearMonth } from "../lib/calendar";
+import { addWeeks, weekDays, type IsoDate, type YearMonth } from "../lib/calendar";
 import { readDay, type DiaryData } from "../lib/diary-data";
 import { DayCell } from "./day-cell";
 import { DayColumn } from "./day-column";
 import { MonthColumn } from "./month-column";
 import { MonthTile } from "./month-tile";
 import { useSwipe } from "./use-swipe";
-import { WEEK_CELL_CLASS, WEEK_GRID_CLASS } from "./week-layout";
-
-const WEEK_DAYS = 7;
-// For absolute content: a long day must not stretch the row
-const CELL_CLASS = cn(WEEK_CELL_CLASS, "relative");
+import { WEEK_GRID_CLASS, weekCellVariants } from "./week-layout";
 
 type WeekGridProps = {
   monday: IsoDate;
@@ -39,14 +35,14 @@ export function WeekGrid({
   onSelectDay,
 }: WeekGridProps) {
   const swipeHandlers = useSwipe({
-    onSwipeLeft: () => onGoToWeek(addDays(monday, WEEK_DAYS)),
-    onSwipeRight: () => onGoToWeek(addDays(monday, -WEEK_DAYS)),
+    onSwipeLeft: () => onGoToWeek(addWeeks(monday, 1)),
+    onSwipeRight: () => onGoToWeek(addWeeks(monday, -1)),
   });
 
   return (
     <ul className={cn(WEEK_GRID_CLASS, "touch-pan-y touch-pinch-zoom")} {...swipeHandlers}>
       {weekDays(monday).map((date) => (
-        <li key={date} className={cn(CELL_CLASS, date === today && "bg-today")}>
+        <li key={date} className={weekCellVariants({ isToday: date === today })}>
           <DayCell
             date={date}
             isToday={date === today}
@@ -63,7 +59,7 @@ export function WeekGrid({
           />
         </li>
       ))}
-      <li className={CELL_CLASS}>
+      <li className={weekCellVariants()}>
         <MonthTile monday={monday} data={data} onOpenMonth={onOpenMonth} />
         <MonthColumn monday={monday} today={today} data={data} onSelectDay={onSelectDay} />
       </li>

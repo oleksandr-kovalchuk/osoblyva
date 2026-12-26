@@ -1,5 +1,3 @@
-import { cn } from "cn";
-
 import {
   monthDays,
   startOfWeek,
@@ -51,10 +49,11 @@ export function MonthCalendar({
             <span className="sr-only">
               {count === null ? title : `${title}, ${formatCount(count)}`}
             </span>
-            <span aria-hidden className={cn(count === null && "animate-pulse")}>
+            <span aria-hidden>
               <Nail
                 size={size}
                 count={count ?? 0}
+                isLoading={count === null}
                 state={startOfWeek(date) === monday ? "selected" : "plain"}
               >
                 {formatDayNumber(date)}

@@ -28,10 +28,19 @@ import { ClientNameInput } from "./client-name-input";
 import { DayPicker } from "./day-picker";
 import { FormField } from "./form-field";
 import { notifyDeleted, notifyFailed, notifySaved } from "./notify";
-import { runAction } from "./run-action";
+import { runAction, type FieldErrors } from "./run-action";
 import { SaveError, type Failure } from "./save-error";
+import { useFormField } from "./use-form-field";
 
 export type FormStatus = "clean" | "dirty" | "saving";
+
+const FIELD_NAMES = [
+  "date",
+  "time",
+  "clientName",
+  "phone",
+  "note",
+] as const satisfies (keyof AppointmentInput)[];
 
 type AppointmentFormProps = {
   appointment: Appointment | null;
@@ -62,7 +71,7 @@ export function AppointmentForm({
   const isOffline = useOffline();
   const [failure, setFailure] = useState<Failure | null>(null);
   const [isDeleting, startDeleting] = useTransition();
-  const { control, register, handleSubmit, setValue, formState } = useForm({
+  const { control, register, handleSubmit, setError, setValue, formState } = useForm({
     // Raw: the action converts the values itself
     resolver: zodResolver(appointmentSchema, undefined, { raw: true }),
     defaultValues: {
@@ -76,6 +85,10 @@ export function AppointmentForm({
   const { errors, isDirty, isSubmitting } = formState;
   const date = useWatch({ control, name: "date" });
   const isPending = isSubmitting || isDeleting;
+  const timeField = useFormField(errors.time?.message);
+  const nameField = useFormField(errors.clientName?.message);
+  const phoneField = useFormField(errors.phone?.message);
+  const noteField = useFormField(errors.note?.message);
 
   const status = isSubmitting ? "saving" : getIdleStatus(isDirty && !isDeleting);
   const reportStatus = useEffectEvent(onStatusChange);
@@ -104,11 +117,17 @@ export function AppointmentForm({
     else notifyFailed(reason.verb, { ...values, time: parseTime(values.time) ?? values.time });
   }
 
-  async function save(values: AppointmentInput) {
+  function showFieldErrors(fieldErrors: FieldErrors = {}): boolean {
+    const wrongFields = FIELD_NAMES.filter((name) => fieldErrors[name]);
+    for (const name of wrongFields) setError(name, { message: fieldErrors[name]?.[0] });
+    return wrongFields.length > 0;
+  }
+
+  async function handleSave(values: AppointmentInput) {
     setFailure(null);
     // Offline, Next holds the request instead of failing
     requestId.current ??= crypto.randomUUID();
-    const { data, error } = isOffline
+    const { data, error, fieldErrors } = isOffline
       ? { error: "UNKNOWN" as const }
       : await runAction(
           appointment
@@ -116,7 +135,8 @@ export function AppointmentForm({
             : createAppointment({ ...values, requestId: requestId.current }),
         );
     if (error) {
-      fail({ code: error, verb: "зберегти" }, values);
+      const isShownInFields = isOpen.current && showFieldErrors(fieldErrors);
+      if (!isShownInFields) fail({ code: error, verb: "зберегти" }, values);
       return;
     }
     notifySaved(appointment ? "Збережено" : "Записано", data.appointment);
@@ -148,7 +168,7 @@ export function AppointmentForm({
     <form
       noValidate
       autoComplete="off"
-      onSubmit={(event) => void handleSubmit(save)(event)}
+      onSubmit={(event) => void handleSubmit(handleSave)(event)}
       className="flex flex-col gap-4"
     >
       <div>
@@ -159,78 +179,73 @@ export function AppointmentForm({
         <DayPicker
           date={date}
           counts={counts}
-          onChange={(day) => setValue("date", day, { shouldDirty: true })}
+          error={errors.date?.message}
+          onChange={(day) =>
+            setValue("date", day, { shouldDirty: true, shouldValidate: formState.isSubmitted })
+          }
         />
       </div>
       <div className="grid grid-cols-[6.5rem_1fr] items-start gap-2.5">
-        <FormField label="Час" error={errors.time?.message}>
-          {(controlProps) => (
-            <Controller
-              control={control}
-              name="time"
-              render={({ field }) => (
-                <Input
-                  {...controlProps}
-                  {...field}
-                  ref={(element) => {
-                    field.ref(element);
-                    timeRef?.(element);
-                  }}
-                  inputMode="numeric"
-                  autoComplete="off"
-                  placeholder="10:00"
-                  className="tabular-nums"
-                  onClick={(event) => event.currentTarget.select()}
-                  onChange={(event) => field.onChange(typeTime(event.target.value))}
-                  onBlur={() => {
-                    field.onChange(parseTime(field.value) ?? field.value);
-                    field.onBlur();
-                  }}
-                />
-              )}
-            />
-          )}
+        <FormField {...timeField.fieldProps} label="Час">
+          <Controller
+            control={control}
+            name="time"
+            render={({ field }) => (
+              <Input
+                {...timeField.controlProps}
+                {...field}
+                ref={(element) => {
+                  field.ref(element);
+                  timeRef?.(element);
+                }}
+                inputMode="numeric"
+                autoComplete="off"
+                placeholder="10:00"
+                className="tabular-nums"
+                onClick={(event) => event.currentTarget.select()}
+                onChange={(event) => field.onChange(typeTime(event.target.value))}
+                onBlur={() => {
+                  field.onChange(parseTime(field.value) ?? field.value);
+                  field.onBlur();
+                }}
+              />
+            )}
+          />
         </FormField>
-        <FormField label="Ім'я" error={errors.clientName?.message}>
-          {(controlProps) => (
-            <Controller
-              control={control}
-              name="clientName"
-              render={({ field }) => (
-                <ClientNameInput
-                  {...controlProps}
-                  {...field}
-                  clients={clients}
-                  autoComplete="off"
-                  autoCapitalize="words"
-                  onSelectClient={handleSelectClient}
-                />
-              )}
-            />
-          )}
+        <FormField {...nameField.fieldProps} label="Ім'я">
+          <Controller
+            control={control}
+            name="clientName"
+            render={({ field }) => (
+              <ClientNameInput
+                {...nameField.controlProps}
+                {...field}
+                clients={clients}
+                autoComplete="off"
+                autoCapitalize="words"
+                onSelectClient={handleSelectClient}
+              />
+            )}
+          />
         </FormField>
       </div>
-      <FormField label="Телефон, якщо потрібно" error={errors.phone?.message}>
-        {(controlProps) => (
-          <Input
-            {...controlProps}
-            {...register("phone")}
-            type="tel"
-            inputMode="tel"
-            autoComplete="off"
-          />
-        )}
+      <FormField {...phoneField.fieldProps} label="Телефон, якщо потрібно">
+        <Input
+          {...phoneField.controlProps}
+          {...register("phone")}
+          type="tel"
+          inputMode="tel"
+          autoComplete="off"
+        />
       </FormField>
-      <FormField label="Нотатка, якщо потрібно" error={errors.note?.message}>
-        {(controlProps) => (
-          <Textarea
-            {...controlProps}
-            {...register("note")}
-            rows={2}
-            placeholder="манікюр, гель"
-            className="max-h-40"
-          />
-        )}
+      <FormField {...noteField.fieldProps} label="Нотатка, якщо потрібно">
+        <Textarea
+          {...noteField.controlProps}
+          {...register("note")}
+          rows={2}
+          placeholder="манікюр, гель"
+          className="max-h-40"
+        />
       </FormField>
       <div className="flex flex-col gap-2">
         {failure && <SaveError {...failure} />}
