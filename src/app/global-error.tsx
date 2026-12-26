@@ -7,11 +7,11 @@ import { Button } from "@/shared/ui/button";
 
 export default function GlobalError({ retry }: { retry: () => void }) {
   return (
-    <html lang="en">
-      <title>Something went wrong</title>
+    <html lang="uk">
+      <title>Щось пішло не так</title>
       <body className="grid min-h-svh place-content-center justify-items-center gap-3 p-6 text-center">
-        <h1 className="text-2xl font-semibold tracking-tight">Something went wrong</h1>
-        <Button onClick={() => retry()}>Try again</Button>
+        <h1 className="text-2xl font-bold tracking-tight">Щось пішло не так</h1>
+        <Button onClick={() => retry()}>Спробувати ще раз</Button>
       </body>
     </html>
   );

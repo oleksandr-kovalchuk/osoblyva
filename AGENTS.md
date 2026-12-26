@@ -12,3 +12,14 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 - Stack: [stack.md](docs/standards/nextjs/stack.md); before adding or setting up a library, read its section there and check [versions.json](docs/standards/nextjs/versions.json).
 - Rules: [.claude/rules/standards/](.claude/rules/standards/); Claude Code loads them, other agents read them there.
+
+## Project
+
+«Особлива» is a diary for beauty masters who work alone: a week on one screen, a client written down in a few taps. The interface is in Ukrainian, on «ти».
+
+- What and why: [design](docs/superpowers/specs/2026-12-26-diary-design.md), [mockup](docs/superpowers/specs/2026-12-26-diary-mockup.html), [plan](docs/superpowers/plans/2026-12-26-diary.md). Where they differ, the design wins.
+- Deviations: [.claude/rules/deviations.md](.claude/rules/deviations.md), reasons in [docs/decisions/](docs/decisions/).
+- Layers: `app` -> `views` -> `features` -> `shared`.
+- Mobile first; the desktop layout starts at 1024 px (`lg`). Touch targets are at least 44 px. Light theme only.
+- Appointments hold other people's personal data: names, phones and notes never reach logs, and neither does a Drizzle error's message, which contains the query's values.
+- Commit or push only when the owner asks. No co-author lines and no mention of AI tools in commits.

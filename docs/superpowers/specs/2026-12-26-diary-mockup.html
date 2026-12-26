@@ -1,0 +1,1118 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Розворот тижня: деталі запису</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #171b3d;
+        --soft: #585d7e;
+        --line: #e0e3f0;
+        --bare: #eef0f8;
+        --page: #e4e7f3;
+        --paper: #fff;
+        --main: #3245be;
+        --tint: #b5c0f8;
+        --wash: #eff1fe;
+        --bad: #b01d17;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        font-family: Onest, system-ui, sans-serif;
+        color: var(--ink);
+        background: var(--page);
+        line-height: 1.4;
+        padding: 32px 16px 64px;
+        font-size: 16px;
+      }
+      button,
+      input,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        background: none;
+        border: 0;
+        cursor: pointer;
+        padding: 0;
+        text-align: inherit;
+      }
+      :focus-visible {
+        outline: 3px solid var(--main);
+        outline-offset: -1px;
+      }
+      svg {
+        display: block;
+        flex: none;
+      }
+
+      /* сторінка порівняння */
+      .wrap {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+      h1 {
+        font-size: 30px;
+        line-height: 1.15;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        text-wrap: balance;
+      }
+      .lead {
+        color: var(--soft);
+        margin: 8px 0 32px;
+        max-width: 62ch;
+      }
+      .board {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 40px 72px;
+        justify-content: center;
+      }
+      .variant {
+        width: 100%;
+        max-width: 376px;
+      }
+      .wrap h2 {
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        margin-bottom: 12px;
+      }
+      .about {
+        margin: 16px 0;
+        font-size: 15px;
+      }
+      .about p + p {
+        margin-top: 6px;
+        color: var(--soft);
+      }
+      .pick {
+        width: 100%;
+        min-height: 48px;
+        border-radius: 14px;
+        border: 2px solid var(--main);
+        color: var(--main);
+        font-weight: 600;
+        text-align: center;
+      }
+      .pick[aria-pressed="true"] {
+        background: var(--main);
+        color: #fff;
+      }
+      .wide {
+        margin-top: 64px;
+      }
+      .wide .scroll {
+        overflow-x: auto;
+        border-radius: 20px;
+      }
+
+      /* пристрої */
+      .dev {
+        position: relative;
+        background: var(--paper);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        border: 8px solid var(--ink);
+      }
+      .phone {
+        height: 790px;
+        border-radius: 46px;
+      }
+      .desk {
+        height: 880px;
+        min-width: 1060px;
+        border-radius: 20px;
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 22px 12px 8px 20px;
+        min-height: 74px;
+      }
+      .bar h3 {
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+      .bar div {
+        display: flex;
+        align-items: center;
+      }
+      .ghost {
+        min-height: 44px;
+        min-width: 44px;
+        padding: 0 10px;
+        border-radius: 12px;
+        color: var(--main);
+        font-weight: 600;
+        font-size: 15px;
+        display: grid;
+        place-items: center;
+      }
+      .ghost:hover {
+        background: var(--wash);
+      }
+      .foot {
+        padding: 10px 16px 20px;
+        background: var(--paper);
+        border-top: 1px solid var(--line);
+      }
+      .add {
+        width: 100%;
+        min-height: 54px;
+        border-radius: 18px;
+        background: var(--main);
+        color: #fff;
+        font-weight: 600;
+        font-size: 17px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+      .add:active {
+        transform: scale(0.985);
+      }
+
+      /* тиждень */
+      .week {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-auto-flow: column;
+        grid-template: 1fr 1fr 1fr 1fr/1fr 1fr;
+        border-top: 1px solid var(--line);
+        transition:
+          grid-template-rows 0.32s cubic-bezier(0.2, 0.8, 0.2, 1),
+          grid-template-columns 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .cell {
+        position: relative;
+        min-width: 0;
+        min-height: 0;
+        overflow: hidden;
+        border-bottom: 1px solid var(--line);
+        padding: 9px 8px 6px 12px;
+        display: flex;
+        flex-direction: column;
+      }
+      .cell:nth-child(-n + 4) {
+        border-right: 1px solid var(--line);
+      }
+      .cell:nth-child(4n) {
+        border-bottom: 0;
+      }
+      .cell.now {
+        background: var(--wash);
+      }
+      .hit {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        z-index: 1;
+      }
+      .hit:hover {
+        background: color-mix(in srgb, var(--main) 6%, transparent);
+      }
+      .h {
+        display: flex;
+        align-items: baseline;
+        gap: 7px;
+        min-height: 26px;
+        margin-bottom: 5px;
+        white-space: nowrap;
+      }
+      .h strong {
+        font-size: 22px;
+        line-height: 1.1;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+      }
+      .h span {
+        font-size: 13px;
+        color: var(--soft);
+      }
+      .now .h strong,
+      .now .h span {
+        color: var(--main);
+      }
+      .l {
+        display: flex;
+        gap: 7px;
+        font-size: 13.5px;
+        line-height: 21px;
+        white-space: nowrap;
+      }
+      .l i {
+        font-style: normal;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      .l em {
+        font-style: normal;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .full {
+        display: none;
+      }
+      .mini {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 4px 3px;
+        padding-right: 4px;
+      }
+      .mini i {
+        height: 17px;
+        border-radius: 6px 6px 4px 4px/9px 9px 4px 4px;
+        background: linear-gradient(to top, var(--tint) var(--h), var(--bare) var(--h));
+      }
+      .mini i.w {
+        background: var(--main);
+      }
+
+      /* Б2: розгорнутий день */
+      .small .lines,
+      .small .mini {
+        opacity: 0;
+      }
+      .cell.big {
+        padding: 9px 4px 0 12px;
+        background: var(--paper);
+      }
+      .big .hit {
+        display: none;
+      }
+      .big .lines {
+        display: none;
+      }
+      .big .full {
+        display: block;
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        animation: in 0.3s ease-out;
+      }
+      .big .h {
+        align-items: center;
+        justify-content: space-between;
+        margin: -4px 0 0;
+      }
+      .shut {
+        display: none;
+      }
+      .big .shut {
+        display: grid;
+      }
+      @keyframes in {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      /* запис із деталями */
+      .row {
+        display: flex;
+        align-items: flex-start;
+        gap: 2px;
+        border-radius: 14px;
+      }
+      .row + .row {
+        border-top: 1px solid var(--line);
+        border-radius: 0;
+      }
+      .edit {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        gap: 10px;
+        padding: 10px 0;
+        min-height: 52px;
+        border-radius: 10px;
+      }
+      .edit:hover b {
+        color: var(--main);
+      }
+      .row time {
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        width: 46px;
+        flex: none;
+      }
+      .who {
+        min-width: 0;
+        flex: 1;
+      }
+      .who b {
+        display: block;
+        font-weight: 600;
+      }
+      .who small {
+        display: block;
+        color: var(--soft);
+        font-size: 14px;
+        margin-top: 1px;
+      }
+      .who .tel {
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+      .call {
+        width: 44px;
+        height: 44px;
+        margin-top: 6px;
+        border-radius: 14px;
+        display: grid;
+        place-items: center;
+        color: var(--main);
+        background: var(--wash);
+        flex: none;
+      }
+      .call:hover {
+        background: var(--tint);
+      }
+
+      /* шторки */
+      .scrim {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        background: color-mix(in srgb, var(--ink) 45%, transparent);
+        opacity: 0;
+        visibility: hidden;
+        transition: 0.2s;
+      }
+      .sheet {
+        position: absolute;
+        z-index: 3;
+        inset: auto 0 0;
+        max-height: 92%;
+        overflow-y: auto;
+        background: var(--paper);
+        border-radius: 26px 26px 0 0;
+        padding: 18px 20px 24px;
+        transform: translateY(102%);
+        visibility: hidden;
+        transition:
+          transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+          visibility 0.28s;
+      }
+      .dev[data-view="day"] .scrim,
+      .dev[data-view="form"] .scrim {
+        opacity: 1;
+        visibility: visible;
+      }
+      .dev[data-view="day"] .daysheet,
+      .dev[data-view="form"] form {
+        transform: none;
+        visibility: visible;
+      }
+      .t {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-right: -10px;
+      }
+      .t h4 {
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+      .t div {
+        display: flex;
+      }
+      .daysheet .add {
+        margin-top: 14px;
+      }
+      .grab {
+        display: block;
+        width: 88px;
+        height: 28px;
+        margin: -18px auto 0;
+        position: relative;
+      }
+      .grab::after {
+        content: "";
+        position: absolute;
+        left: 24px;
+        right: 24px;
+        top: 11px;
+        height: 5px;
+        border-radius: 3px;
+        background: #c9cee4;
+      }
+      .nails {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        margin: 8px -6px 4px;
+        justify-items: center;
+      }
+      .nails button {
+        display: grid;
+        justify-items: center;
+        gap: 5px;
+        font-size: 13px;
+        color: var(--soft);
+        min-width: 44px;
+        padding: 3px 0;
+        border-radius: 12px;
+      }
+      .nail {
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 44px;
+        border-radius: 18px 18px 11px 11px/23px 23px 10px 10px;
+        padding-top: 4px;
+        font-weight: 600;
+        font-size: 15px;
+        color: var(--ink);
+        background: linear-gradient(to top, var(--tint) var(--h), var(--bare) var(--h));
+      }
+      [aria-pressed="true"] > .nail {
+        background: var(--main);
+        color: #fff;
+        position: relative;
+      }
+      [aria-pressed="true"] > .nail::after {
+        content: "";
+        position: absolute;
+        left: 9px;
+        top: 6px;
+        width: 3px;
+        height: 9px;
+        border-radius: 3px;
+        background: #fff;
+        opacity: 0.6;
+        transform: rotate(24deg);
+      }
+      .two {
+        display: grid;
+        grid-template-columns: 104px 1fr;
+        gap: 10px;
+      }
+      .f {
+        display: block;
+        font-size: 14px;
+        color: var(--soft);
+        margin-top: 10px;
+      }
+      .f textarea {
+        resize: none;
+        padding-block: 12px !important;
+        line-height: 1.35;
+        field-sizing: content;
+        max-height: 120px;
+      }
+      .f :is(input, textarea) {
+        display: block;
+        width: 100%;
+        min-height: 50px;
+        margin-top: 4px;
+        padding: 0 14px;
+        border-radius: 14px;
+        border: 1.5px solid #c9cee4;
+        background: var(--paper);
+        color: var(--ink);
+        font-size: 17px;
+      }
+      .f :is(input, textarea):focus {
+        outline: 0;
+        border-color: var(--main);
+        box-shadow: 0 0 0 3px var(--tint);
+      }
+      .f input[aria-invalid="true"] {
+        border-color: var(--bad);
+      }
+      .err {
+        display: block;
+        color: var(--bad);
+      }
+      .hint {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        min-height: 46px;
+        width: 100%;
+        padding: 0 14px;
+        margin-top: 8px;
+        border-radius: 14px;
+        background: var(--wash);
+        font-size: 15px;
+      }
+      .hint b {
+        font-weight: 600;
+      }
+      .hint[hidden] {
+        display: none;
+      }
+      form .add {
+        margin-top: 18px;
+      }
+      .del {
+        width: 100%;
+        min-height: 44px;
+        margin-top: 6px;
+        color: var(--bad);
+        font-weight: 600;
+        text-align: center;
+        border-radius: 12px;
+      }
+      .del[hidden] {
+        display: none;
+      }
+      .toast {
+        position: absolute;
+        z-index: 4;
+        left: 16px;
+        right: 16px;
+        bottom: 98px;
+        background: var(--ink);
+        color: #fff;
+        border-radius: 16px;
+        padding: 6px 8px 6px 16px;
+        min-height: 52px;
+        font-size: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(10px);
+        transition: 0.2s;
+      }
+      .toast.show {
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+      }
+      .toast button {
+        min-height: 40px;
+        padding: 0 10px;
+        font-weight: 600;
+        color: #c9d1ff;
+      }
+
+      /* комп'ютер */
+      .desk .bar {
+        padding: 16px 20px;
+        min-height: 0;
+      }
+      .desk .bar h3 {
+        font-size: 26px;
+        min-width: 230px;
+      }
+      .desk .bar .add {
+        width: auto;
+        min-height: 46px;
+        padding: 0 20px 0 14px;
+        border-radius: 14px;
+        font-size: 16px;
+        margin-left: 12px;
+      }
+      .desk .week {
+        grid-auto-flow: row;
+        grid-template: 1fr 1fr/repeat(4, 1fr);
+      }
+      .desk .cell {
+        border-right: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+        padding: 10px 8px 8px 16px;
+      }
+      .desk .cell:nth-child(4n) {
+        border-right: 0;
+      }
+      .desk .cell:nth-child(n + 5) {
+        border-bottom: 0;
+      }
+      .desk .h {
+        justify-content: space-between;
+        align-items: center;
+        margin: 0;
+      }
+      .desk .h div {
+        display: flex;
+        align-items: baseline;
+        gap: 7px;
+      }
+      .desk .full {
+        display: block;
+        overflow-y: auto;
+        flex: 1;
+        min-height: 0;
+      }
+      .desk .row + .row {
+        border-top: 0;
+      }
+      .desk .edit {
+        padding: 4px 8px 4px 0;
+        min-height: 44px;
+        font-size: 15px;
+        gap: 6px;
+        line-height: 1.3;
+      }
+      .desk .edit:hover {
+        background: color-mix(in srgb, var(--main) 7%, transparent);
+      }
+      .desk .who small {
+        font-size: 13.5px;
+        margin: 0;
+      }
+      .desk .nails {
+        margin: 6px 0 0;
+        gap: 3px 0;
+      }
+      .desk .nails button {
+        min-width: 0;
+        padding: 0;
+      }
+      .desk .nail {
+        width: 32px;
+        height: 38px;
+        font-size: 14px;
+      }
+      .desk .sheet {
+        inset: 50% auto auto 50%;
+        width: 440px;
+        border-radius: 24px;
+        transform: translate(-50%, -46%);
+        opacity: 0;
+        transition: 0.2s;
+      }
+      .desk[data-view="form"] form {
+        transform: translate(-50%, -50%);
+        opacity: 1;
+      }
+      .desk .toast {
+        left: auto;
+        right: 24px;
+        bottom: 24px;
+        min-width: 320px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>Затверджений макет: розворот тижня</h1>
+      <p class="lead">
+        Торкнись дня із записами, щоб побачити деталі. Торкнись запису, щоб змінити його чи
+        видалити. Вільний день одразу відкриває форму.
+      </p>
+      <main class="board">
+        <section class="variant">
+          <h2>На телефоні</h2>
+          <div class="dev phone" id="sheet"></div>
+          <div class="about">
+            <p>Довгу нотатку видно цілком. Стрілками можна перейти на сусідній день.</p>
+          </div>
+        </section>
+      </main>
+      <section class="wide">
+        <h2>На комп'ютері</h2>
+        <div class="scroll"><div class="dev desk" id="desk"></div></div>
+        <div class="about">
+          <p>
+            Той самий розворот, але телефони й нотатки видно одразу, без кліків. Натискаєш на запис,
+            щоб змінити його, або на плюс, щоб додати новий.
+          </p>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      const TODAY = "2027-01-12";
+      let E = [];
+      const put = (d, ...r) =>
+        r.forEach(([t, n, x, p]) =>
+          E.push({ d: "2027-01-" + String(d).padStart(2, "0"), t, n, x: x || "", p: p || "" }),
+        );
+      put(4, ["10:00", "Марта Гнатюк", "брови", "050 000 31 07"]);
+      put(5, ["09:00", "Леся"], ["12:00", "Віка"]);
+      put(6, ["11:00", "Юля"], ["13:00", "Інна"], ["16:00", "Дарина"]);
+      put(
+        8,
+        ["10:00", "Оксана Лис"],
+        ["12:00", "Соля"],
+        ["14:00", "Катя Мельник"],
+        ["17:00", "Марина"],
+      );
+      put(9, ["11:00", "Аня"]);
+      put(
+        11,
+        ["09:00", "Ірина Коваль", "манікюр, гель", "067 000 14 20"],
+        ["11:30", "Марта Гнатюк", "брови", "050 000 31 07"],
+        ["14:00", "Настя", "нарощування", "093 000 55 18"],
+      );
+      put(
+        12,
+        [
+          "09:00",
+          "Оля Бондар",
+          "манікюр, гель. Алергія на акрил, взяти базу без кислоти",
+          "067 000 12 34",
+        ],
+        ["11:00", "Світлана", "педикюр", "050 000 76 40"],
+        ["13:30", "Катя Мельник", "зняти й перекрити, хоче темно-синій", "063 000 28 91"],
+        ["16:00", "Юля", "френч"],
+      );
+      put(
+        13,
+        ["10:00", "Оксана Лис", "корекція", "097 000 63 02"],
+        ["12:30", "Аня", "манікюр без покриття"],
+      );
+      put(
+        15,
+        ["09:30", "Леся", "манікюр, гель", "067 000 80 15"],
+        ["11:00", "Дарина Савчук", "педикюр", "068 000 44 29"],
+        ["13:00", "Віка", "брови"],
+        ["15:00", "Тетяна", "манікюр, гель", "050 000 19 73"],
+        ["17:00", "Інна Ткач", "нарощування", "093 000 90 66"],
+      );
+      put(
+        16,
+        ["10:00", "Марина", "манікюр", "066 000 37 58"],
+        ["12:00", "Соля", "дитячий манікюр"],
+      );
+      put(18, ["10:00", "Настя", "корекція", "093 000 55 18"], ["13:00", "Христина", "педикюр"]);
+      put(
+        19,
+        ["09:00", "Світлана", "манікюр, гель", "050 000 76 40"],
+        ["11:30", "Наталя Мороз", "брови", "098 000 21 45"],
+        ["15:00", "Юля", "корекція"],
+      );
+      put(21, ["12:00", "Ірина Коваль", "педикюр", "067 000 14 20"]);
+      put(22, ["10:00", "Аня"], ["14:00", "Віка"]);
+      put(26, ["09:00", "Оля Бондар", "манікюр, гель", "067 000 12 34"]);
+      put(29, ["11:00", "Леся"]);
+
+      const WD = ["нд", "пн", "вт", "ср", "чт", "пт", "сб"],
+        WDL = ["Неділя", "Понеділок", "Вівторок", "Середа", "Четвер", "П'ятниця", "Субота"];
+      const MG = [
+        "січня",
+        "лютого",
+        "березня",
+        "квітня",
+        "травня",
+        "червня",
+        "липня",
+        "серпня",
+        "вересня",
+        "жовтня",
+        "листопада",
+        "грудня",
+      ];
+      const D = (s) => new Date(s + "T00:00:00Z"),
+        add = (s, n) => {
+          const d = D(s);
+          d.setUTCDate(d.getUTCDate() + n);
+          return d.toISOString().slice(0, 10);
+        };
+      const num = (s) => D(s).getUTCDate(),
+        wd = (s) => WD[D(s).getUTCDay()],
+        mon = (s) => add(s, -((D(s).getUTCDay() + 6) % 7)),
+        dm = (s) => `${num(s)} ${MG[D(s).getUTCMonth()]}`,
+        long = (s) => `${WDL[D(s).getUTCDay()]}, ${dm(s)}`;
+      const on = (s) => E.filter((e) => e.d === s).sort((a, b) => a.t.localeCompare(b.t)),
+        fill = (s) => [0, 30, 48, 64, 80, 100][Math.min(on(s).length, 5)] + "%";
+      const esc = (s) =>
+        s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+      const count = (n) =>
+        n
+          ? `${n} ${n % 10 === 1 && n % 100 !== 11 ? "запис" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? "записи" : "записів"}`
+          : "вільний день";
+      const ic = (p, w = 2.4) =>
+        `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${p}"/></svg>`;
+      const I = {
+        plus: ic("M12 5v14M5 12h14"),
+        l: ic("M15 5l-7 7 7 7"),
+        r: ic("M9 5l7 7-7 7"),
+        x: ic("M6 6l12 12M18 6L6 18"),
+        call: ic(
+          "M21 15.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.8 2z",
+          2,
+        ),
+      };
+      const S = {},
+        $ = (id) => document.getElementById(id),
+        q = (id, s) => $(id).querySelector(s);
+      const jan = [...Array(31)].map((_, i) => add("2027-01-01", i));
+
+      const row = (e, desk) => {
+        const i = E.indexOf(e),
+          tel = e.p ? `<small class="tel">${esc(e.p)}</small>` : "";
+        return `<div class="row"><button class="edit" data-edit="${i}" aria-label="Змінити запис: ${e.t}, ${esc(e.n)}"><time>${e.t}</time><span class="who"><b>${esc(e.n)}</b>${e.x ? `<small>${esc(e.x)}</small>` : ""}${tel}</span></button>${e.p && !desk ? `<button class="call" data-call="${esc(e.p)}" aria-label="Подзвонити: ${esc(e.n)}">${I.call}</button>` : ""}</div>`;
+      };
+      const title = (w) => {
+        const e = add(w, 6);
+        return num(w) > num(e) ? `${dm(w)} – ${dm(e)}` : `${num(w)}–${dm(e)}`;
+      };
+      const week = (w) => [...Array(7)].map((_, i) => add(w, i));
+
+      function draw(id) {
+        const s = S[id],
+          desk = id === "desk",
+          days = week(s.w);
+        const arrows = `<button class="ghost" data-w="-7" aria-label="Попередній тиждень">${I.l}</button><button class="ghost" data-w="7" aria-label="Наступний тиждень">${I.r}</button>`;
+        const now = s.w === mon(TODAY) ? "" : `<button class="ghost" data-w="0">Сьогодні</button>`;
+        const head = desk
+          ? `<div class="bar"><div><h3>${title(s.w)}</h3>${arrows}${now}</div><button class="add" data-new="${days.includes(TODAY) ? TODAY : s.w}">${I.plus}Записати</button></div>`
+          : `<div class="bar"><h3 style="font-size:${title(s.w).length > 16 ? 18 : 24}px">${title(s.w)}</h3><div>${title(s.w).length > 16 ? "" : now}${arrows}</div></div>`;
+        const cell = (d) => {
+          const L = on(d),
+            lab = d === TODAY ? "сьогодні" : wd(d);
+          return desk
+            ? `<div class="cell ${d === TODAY ? "now" : ""}"><div class="h"><div><strong>${num(d)}</strong><span>${lab}</span></div><button class="ghost" data-new="${d}" aria-label="Записати на ${dm(d)}">${I.plus}</button></div><div class="full">${L.map((e) => row(e, 1)).join("")}</div></div>`
+            : `<div class="cell ${d === TODAY ? "now" : ""}" data-d="${d}"><button class="hit" data-${L.length ? "day" : "new"}="${d}" aria-label="${long(d)}, ${count(L.length)}"></button><div class="h"><span><strong>${num(d)}</strong> <span class="lab">${lab}</span></span><button class="ghost shut" data-shut aria-label="Згорнути день">${I.x}</button></div><div class="lines">${L.map((x) => `<div class="l"><i>${x.t}</i><em>${esc(x.n)}</em></div>`).join("")}</div><div class="full">${L.map((e) => row(e)).join("")}</div></div>`;
+        };
+        const month = desk
+          ? `<div class="cell"><div class="h"><div><span style="color:var(--ink);font-weight:600;font-size:15px">Січень</span></div></div><div class="nails">${"<span></span>".repeat(4)}${jan.map((d) => `<button data-jump="${d}" aria-pressed="${days.includes(d)}" aria-label="${long(d)}, ${count(on(d).length)}"><span class="nail" style="--h:${fill(d)}">${num(d)}</span></button>`).join("")}</div></div>`
+          : `<div class="cell"><div class="h"><span style="color:var(--ink);font-weight:600;font-size:14px">Січень</span></div><div class="mini" aria-hidden="true">${"<b></b>".repeat(4)}${jan.map((d) => `<i class="${days.includes(d) ? "w" : ""}" style="--h:${fill(d)}"></i>`).join("")}</div></div>`;
+        q(id, ".screen").innerHTML =
+          head +
+          `<div class="week">${days.map(cell).join("")}${month}</div>` +
+          (desk ? "" : `<div class="foot"><button class="add main"></button></div>`);
+        if (id === "inline") grow();
+        if (!desk) {
+          const b = q(id, ".main"),
+            d = (id === "inline" && s.day) || (days.includes(TODAY) ? TODAY : s.w);
+          b.dataset.new = d;
+          b.innerHTML = I.plus + (id === "inline" && s.day ? `Записати на ${dm(d)}` : "Записати");
+        }
+      }
+      function grow() {
+        const s = S.inline,
+          g = q("inline", ".week"),
+          i = s.day ? week(s.w).indexOf(s.day) : -1;
+        g.style.gridTemplateRows =
+          i < 0
+            ? "1fr 1fr 1fr 1fr"
+            : [0, 1, 2, 3].map((r) => (r === i % 4 ? "7fr" : "1fr")).join(" ");
+        g.style.gridTemplateColumns = i < 0 ? "1fr 1fr" : i < 4 ? "3.7fr 1fr" : "1fr 3.7fr";
+        [...g.children].forEach((c, k) => {
+          c.classList.toggle("big", k === i);
+          c.classList.toggle("small", i >= 0 && k !== i);
+          const l = c.querySelector(".lab");
+          if (l) {
+            const n = on(c.dataset.d).length,
+              near = i >= 0 && k !== i && k < 4 === i < 4;
+            l.textContent =
+              (c.dataset.d === TODAY && (i < 0 || k === i || near) ? "сьогодні" : wd(c.dataset.d)) +
+              (near ? ", " + count(n) : "");
+          }
+        });
+        const b = q("inline", ".main"),
+          d = s.day || (week(s.w).includes(TODAY) ? TODAY : s.w);
+        b.dataset.new = d;
+        b.innerHTML = I.plus + (s.day ? `Записати на ${dm(d)}` : "Записати");
+      }
+      const view = (id, v) => {
+        $(id).dataset.view = v;
+      };
+      function day(id, d) {
+        const s = S[id];
+        s.day = d;
+        if (id === "inline") {
+          grow();
+          return;
+        }
+        if (mon(d) !== s.w) {
+          s.w = mon(d);
+          draw(id);
+        }
+        const L = on(d);
+        q(id, ".daysheet").innerHTML =
+          `<button class="grab" data-close aria-label="Закрити день"></button><div class="t"><h4>${long(d)}</h4><div><button class="ghost" data-day="${add(d, -1)}" aria-label="Попередній день">${I.l}</button><button class="ghost" data-day="${add(d, 1)}" aria-label="Наступний день">${I.r}</button></div></div>${L.map((e) => row(e)).join("") || '<p style="color:var(--soft);padding:14px 0">Вільний день</p>'}<button class="add" data-new="${d}">${I.plus}Записати на ${dm(d)}</button>`;
+        view(id, "day");
+      }
+      const pickDay = (id, d) => {
+        const f = q(id, "form");
+        f.dataset.d = d;
+        q(id, "form h4").textContent = long(d);
+        q(id, "form .nails").innerHTML = week(mon(d))
+          .map(
+            (x) =>
+              `<button type="button" data-set="${x}" aria-pressed="${x === d}" aria-label="${long(x)}"><span class="nail" style="--h:${fill(x)}">${num(x)}</span>${wd(x)}</button>`,
+          )
+          .join("");
+      };
+      function form(id, d, i) {
+        const f = q(id, "form"),
+          e = i != null ? E[i] : null;
+        f.reset();
+        S[id].edit = e;
+        ["t", "n", "p", "x"].forEach((k) => {
+          f[k].value = e ? e[k] : "";
+          f[k].removeAttribute("aria-invalid");
+        });
+        f.querySelectorAll(".err").forEach((x) => (x.textContent = ""));
+        q(id, ".hint").hidden = true;
+        q(id, "form .add").textContent = e ? "Зберегти" : "Записати";
+        q(id, ".del").hidden = !e;
+        pickDay(id, e ? e.d : d);
+        view(id, "form");
+        if (!e) setTimeout(() => f.t.focus({ preventScroll: true }), 60);
+      }
+      const back = (id) => {
+        const s = S[id];
+        if (id === "sheet" && s.day && $(id).dataset.view === "form") day(id, s.day);
+        else {
+          if (id === "sheet") s.day = null;
+          view(id, "week");
+        }
+      };
+      const toast = (id, m, undo) => {
+        const t = q(id, ".toast");
+        t.innerHTML = `<span>${esc(m)}</span>${undo ? "<button data-undo>Повернути</button>" : ""}`;
+        S[id].undo = undo;
+        t.classList.add("show");
+        clearTimeout(t.k);
+        t.k = setTimeout(() => t.classList.remove("show"), undo ? 5000 : 2400);
+      };
+      const all = () => ["sheet", "desk"].forEach(draw);
+
+      for (const id of ["sheet", "desk"]) {
+        S[id] = { w: mon(TODAY), day: null };
+        $(id).innerHTML =
+          `<div class="screen" style="display:contents"></div><div class="scrim"></div><div class="sheet daysheet" role="dialog" aria-label="Записи дня"></div>
+  <form class="sheet" role="dialog" aria-label="Запис" novalidate autocomplete="off">
+    <div class="t"><h4></h4><button type="button" class="ghost" data-close aria-label="Закрити">${I.x}</button></div>
+    <div class="nails"></div>
+    <div class="two"><label class="f">Час<input name="t" inputmode="numeric" maxlength="5" placeholder="10:00"><span class="err"></span></label><label class="f">Ім'я<input name="n" autocapitalize="words"><span class="err"></span></label></div>
+    <button type="button" class="hint" hidden></button>
+    <label class="f">Телефон, якщо потрібно<input name="p" inputmode="tel"></label>
+    <label class="f">Нотатка, якщо потрібно<textarea name="x" rows="2" placeholder="манікюр, гель"></textarea></label>
+    <button class="add"></button><button type="button" class="del">Видалити запис</button>
+  </form><div class="toast" role="status"></div>`;
+      }
+      all();
+
+      document.addEventListener("click", (ev) => {
+        const b = ev.target.closest("button,.scrim");
+        if (!b) return;
+        if (b.classList.contains("pick")) {
+          document.querySelectorAll(".pick").forEach((x) => {
+            x.setAttribute("aria-pressed", x === b);
+            x.textContent = (x === b ? "Обрано " : "Обрати ") + x.dataset.choice.slice(0, 2);
+          });
+          return;
+        }
+        const dev = b.closest(".dev");
+        if (!dev) return;
+        const id = dev.id,
+          s = S[id],
+          a = b.dataset;
+        if (a.day) day(id, a.day);
+        else if (a.new) form(id, a.new);
+        else if (a.edit) form(id, null, +a.edit);
+        else if (a.set) pickDay(id, a.set);
+        else if ("shut" in a) {
+          s.day = null;
+          grow();
+        } else if (a.w) {
+          s.w = a.w === "0" ? mon(TODAY) : add(s.w, +a.w);
+          s.day = null;
+          draw(id);
+        } else if (a.jump) {
+          s.w = mon(a.jump);
+          draw(id);
+        } else if (a.call) toast(id, "Тут відкриється дзвінок на " + a.call);
+        else if ("undo" in a) {
+          E.push(s.undo);
+          b.closest(".toast").classList.remove("show");
+          all();
+          if (id === "sheet" && s.day) day(id, s.day);
+        } else if (b.classList.contains("hint")) {
+          const f = b.form;
+          f.n.value = a.n;
+          f.p.value = a.p;
+          b.hidden = true;
+          f.x.focus({ preventScroll: true });
+        } else if (b.classList.contains("del")) {
+          const e = s.edit;
+          E = E.filter((x) => x !== e);
+          if (id === "inline" && !on(e.d).length) s.day = null;
+          all();
+          back(id);
+          toast(id, `Видалено: ${e.n}, ${e.t}`, e);
+        } else if (b.matches(".scrim,[data-close]")) back(id);
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          const d = e.target.closest && e.target.closest(".dev");
+          (d ? [d.id] : Object.keys(S)).forEach(back);
+        }
+      });
+      document.addEventListener("input", (e) => {
+        const i = e.target,
+          f = i.form;
+        if (!f) return;
+        if (i.name === "t") {
+          const v = i.value.replace(/\D/g, "").slice(0, 4);
+          i.value = v.length > 2 ? v.slice(0, -2).padStart(2, "0") + ":" + v.slice(-2) : v;
+        }
+        if (i.name === "n") {
+          const h = f.querySelector(".hint"),
+            v = i.value.trim().toLowerCase(),
+            m = v && E.find((x) => x.p && x.n.toLowerCase().startsWith(v));
+          h.hidden = !m;
+          if (m) {
+            h.dataset.n = m.n;
+            h.dataset.p = m.p;
+            h.innerHTML = `<b>${esc(m.n)}</b>${esc(m.p)}`;
+          }
+        }
+      });
+      document.addEventListener("submit", (ev) => {
+        ev.preventDefault();
+        const f = ev.target,
+          id = f.closest(".dev").id,
+          s = S[id];
+        let t = f.t.value;
+        if (/^\d{1,2}$/.test(t)) t = t.padStart(2, "0") + ":00";
+        const okT = /^([01]\d|2[0-3]):[0-5]\d$/.test(t),
+          n = f.n.value.trim();
+        const mark = (i, ok, m) => {
+          ok ? i.removeAttribute("aria-invalid") : i.setAttribute("aria-invalid", "true");
+          i.parentNode.querySelector(".err").textContent = ok ? "" : m;
+        };
+        mark(f.t, okT, "Наприклад 10:00");
+        mark(f.n, n, "Впиши ім'я");
+        if (!okT) return f.t.focus();
+        if (!n) return f.n.focus();
+        const e = { d: f.dataset.d, t, n, p: f.p.value.trim(), x: f.x.value.trim() },
+          was = s.edit;
+        was ? Object.assign(was, e) : E.push(e);
+        if (s.day) s.day = e.d;
+        if (id === "inline" && s.day) s.w = mon(e.d);
+        all();
+        back(id);
+        toast(id, `${was ? "Збережено" : "Записано"}: ${n}, ${wd(e.d)} ${dm(e.d)}, ${t}`);
+      });
+    </script>
+  </body>
+</html>

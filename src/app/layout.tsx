@@ -1,22 +1,27 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Onest } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+const onest = Onest({
+  variable: "--font-onest",
+  subsets: ["latin", "cyrillic"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+export const metadata: Metadata = {
+  title: { default: "Особлива", template: "%s | Особлива" },
+  description: "Записник для б'юті-майстрів: увесь тиждень на одному екрані.",
+  icons: { icon: "data:," },
+};
 
-export const metadata: Metadata = { title: "App", icons: { icon: "data:," } };
+export const viewport: Viewport = {
+  themeColor: "#ffffff",
+  // The keyboard shrinks the page, so a form's button stays reachable
+  interactiveWidget: "resizes-content",
+};
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    <html lang="uk" className={`${onest.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );

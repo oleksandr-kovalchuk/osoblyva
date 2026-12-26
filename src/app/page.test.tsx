@@ -4,11 +4,8 @@ import { expect, test } from "vitest";
 
 import Home from "./page";
 
-test("links to the Next.js docs", () => {
+test("shows the app name", () => {
   render(<Home />);
 
-  expect(screen.getByRole("link", { name: "Next.js docs" })).toHaveAttribute(
-    "href",
-    "https://nextjs.org/docs",
-  );
+  expect(screen.getByRole("heading", { level: 1, name: "Особлива" })).toBeInTheDocument();
 });
