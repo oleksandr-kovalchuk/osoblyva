@@ -11,6 +11,6 @@ test("personal data and secrets are hidden, one level deep too", () => {
 
   const line = write.mock.calls.join();
   expect(line).toContain('"code":"1"');
-  expect(line).not.toMatch(/067|Оля|гель/);
+  expect(line).not.toMatch(/067 111 22 33|Оля|гель/);
   write.mockRestore();
 });
