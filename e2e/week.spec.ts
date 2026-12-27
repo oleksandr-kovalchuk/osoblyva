@@ -33,6 +33,40 @@ test("shows the whole week with times and names", async ({ page, master }) => {
   await expectNoAccessibilityViolations(page);
 });
 
+test("the month comes under Wednesday, and Thursday starts the second column", async ({
+  page,
+  master: _master,
+}) => {
+  await page.goto(WEEK);
+  const columns = [
+    [
+      getDay(page, "Понеділок, 11 січня"),
+      getDay(page, "Вівторок, 12 січня"),
+      getDay(page, "Середа, 13 січня"),
+      page.getByRole("button", { name: /Календар місяця/ }),
+    ],
+    [
+      getDay(page, "Четвер, 14 січня"),
+      getDay(page, "П.ятниця, 15 січня"),
+      getDay(page, "Субота, 16 січня"),
+      getDay(page, "Неділя, 17 січня"),
+    ],
+  ];
+
+  const boxes = await Promise.all(
+    columns.map((cells) => Promise.all(cells.map((cell) => cell.boundingBox()))),
+  );
+
+  const [left = [], right = []] = boxes;
+  expect(new Set(left.map((box) => box?.x)).size).toBe(1);
+  expect(new Set(right.map((box) => box?.x)).size).toBe(1);
+  expect(right[0]?.x).toBeGreaterThan(left[0]?.x ?? Infinity);
+  const tops = left.map((box) => box?.y ?? 0);
+  expect(tops).toEqual(tops.toSorted((a, b) => a - b));
+  expect(new Set(tops).size).toBe(4);
+  expect(right.map((box) => box?.y)).toEqual(tops);
+});
+
 test("arrows, swipe and «Сьогодні» change the week", async ({ page, master }) => {
   await seedAppointment(master.userId, { date: "2027-02-02", time: "10:00", clientName: "Аня" });
   await page.goto("/");

@@ -47,7 +47,7 @@ Online booking for clients, reminders to clients, services, prices, durations, s
 
 ### Week (`/`)
 
-**Phone.** A 2 × 4 grid over the full height: Mon–Thu on the left, Fri–Sun and the month tile on the right. The week starts on Monday.
+**Phone.** A 2 × 4 grid over the full height: Mon–Wed and the month tile on the left, Thu–Sun on the right. The week starts on Monday.
 
 - A day's cell: the number, the weekday (or "сьогодні" (today)), "time name" lines ordered by time. A long name is cut off.
 - If the appointments don't fit, the last line says "ще 2" (2 more). A cell is at least 112 px high; on a low screen the page scrolls. **[my decision]**
